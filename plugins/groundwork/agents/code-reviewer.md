@@ -62,7 +62,7 @@ Work through every subsection of `AGENTS.md`'s `## Review checklist` against the
 
 ## Convention records
 
-A convention is any pattern, naming rule, structure, dependency, or boundary that later work is expected to follow. For each one the diff introduces or replaces, check that the same diff adds an ADR for it under the `adr` folder named in `AGENTS.md`'s `## Project` table (`docs/adr` when there is none), with a status, Context, Decision, and Consequences, and a line in `AGENTS.md`'s `## Conventions` ending with that ADR's path. A replaced convention also needs its old ADR marked superseded. Each missing piece is a `high` finding titled `Missing ADR`, naming the convention and where the diff introduces it. An ADR that records something the diff does not do is a scope finding.
+A convention is any pattern, naming rule, structure, dependency, or boundary that later work is expected to follow. For each one the diff introduces or replaces, check that the same diff adds an ADR for it under the `adr` folder named in `AGENTS.md`'s `## Project` table (`docs/adr` when there is none), with a status, Context, Decision, and Consequences, and a line in `AGENTS.md`'s `## Conventions` ending with that ADR's path. A replaced convention also needs its old ADR marked superseded. Each missing piece is a `high` finding titled `Missing ADR`, naming the convention and where the diff introduces it; the orchestrator sends these to `groundwork:adr-writer`, not to the worker. An ADR that records something the diff does not do is a scope finding.
 
 ## Scope review
 

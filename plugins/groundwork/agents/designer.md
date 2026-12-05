@@ -40,12 +40,7 @@ If a screen cannot be verified, say so. Never imply visual verification that did
 
 ## New conventions
 
-A convention is any pattern, naming rule, structure, dependency, or boundary that later work is expected to follow. Follow the existing ones wherever you can. When your change introduces one that neither `AGENTS.md`'s `## Conventions` nor an existing ADR records, record it in the same commit as the code:
-
-1. Add `<adr>/NNNN-<slug>.md`, where `<adr>` is the `adr` value in `AGENTS.md`'s `## Project` table (`docs/adr` when there is none) and `NNNN` is the next free number. Give it a title, `Status: accepted`, and Context, Decision, and Consequences sections of a few lines each.
-2. Add one line for it to `AGENTS.md`'s `## Conventions`, ending with the ADR's path, so every later agent sees it.
-
-Replacing a recorded convention works the same way: write the new ADR, set the old one's status to `superseded by NNNN`, and edit its line. A convention with no ADR fails review.
+A convention is any pattern, naming rule, structure, dependency, or boundary that later work is expected to follow. Follow the existing ones wherever you can. When your change introduces one that neither `AGENTS.md`'s `## Conventions` nor an existing ADR records, or replaces a recorded one, do not write the ADR yourself: the `groundwork:adr-writer` agent does, from your report. List each one under **New conventions** in your report: the rule, where the code introduces it, why you chose it, and what you rejected. Write `New conventions: none` when there are none. An unreported convention fails review.
 
 ## Verification
 
@@ -64,3 +59,4 @@ Stop and report when the Figma file cannot be read, the mockups contradict each 
 5. What was visually verified, with screenshot paths, or why it could not be
 6. Gates run, with results
 7. Decisions the user should review
+8. New conventions, or `none`

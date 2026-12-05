@@ -48,7 +48,7 @@ Every agent reads its platform facts from the repo's `AGENTS.md`, in five sectio
 
 It proves every gate command by running it before writing it down, asks you about the choices that are yours, and is safe to re-run: it replaces only its own sections. It also writes `.claude/settings.json` (allow rules for the gates, ask rules for publish and live-data commands), makes sure `CLAUDE.md` imports `AGENTS.md`, and creates the pipeline's GitHub labels.
 
-**New conventions need an ADR.** Any agent that introduces a convention (a pattern, naming rule, structure, dependency, or boundary later work must follow) adds a numbered ADR in the `adr` folder and a line in `## Conventions` pointing at it, in the same commit. The code reviewer returns `CHANGES REQUIRED` with a `Missing ADR` finding when one is absent, the chore worker stops instead of inventing one, and `intake` records them before tickets are written.
+**New conventions need an ADR.** A worker that introduces a convention (a pattern, naming rule, structure, dependency, or boundary later work must follow) lists it in its report. The router then calls the `adr-writer` agent, which checks the code, writes a numbered ADR in the `adr` folder and a line in `## Conventions` pointing at it, and commits both on the same branch. The code reviewer returns `CHANGES REQUIRED` with a `Missing ADR` finding for any convention nobody reported, which also goes to `adr-writer`. The chore worker stops instead of inventing one, and `intake` has conventions recorded before tickets are written.
 
 To add a platform, add a profile file with the same sections as the others (`Detect`, `Questions`, `Gates`, `Visual verification`, `Conventions`, `Review checklist`, `Settings`).
 
@@ -65,6 +65,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 | `to-spec`         | skill | Records a large feature as one spec issue before it is split. Invoked by `intake`.                      |
 | `work`            | skill | Runs the `ready-for-agent` queue, or the `#<n>` you name: worktree per issue, routed worker, gates, review, PR or park. `[slots 1-6]` runs several in parallel; `overnight` runs unattended (3 slots by default). |
 | `code-reviewer`   | agent | Read-only review of a finished diff; returns PASS, PASS WITH NOTES, or CHANGES REQUIRED.                |
+| `adr-writer`      | agent | Writes the ADR and `## Conventions` line for each new convention a worker reports. Sonnet.              |
 | `sonnet-worker`   | agent | Default implementation worker.                                                                          |
 | `opus-worker`     | agent | `complex` work, and the escalation when a Sonnet attempt fails.                                         |
 | `haiku-worker`    | agent | Mechanical `chore` work.                                                                                |

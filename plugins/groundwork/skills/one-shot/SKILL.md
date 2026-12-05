@@ -64,7 +64,7 @@ Run step 0 of `/work`, then create one worktree and branch for the whole request
 For each slice, in order:
 
 1. Delegate to the worker its route names, with the issue number, this slice's text and acceptance criteria, the slices already done (so it builds on them and does not redo them), the out-of-scope list, the worktree path, and the test baseline. `ui` slices also get the screenshot folder.
-2. When it reports, run `/work`'s Committed check, then its gates except `build`. A failing gate spends that slice's one fix round with the same worker; a second failure follows `/work`'s step 6 for that slice (the default route escalates once to `groundwork:opus-worker`, working in the same worktree; any other route stops the run, see Giving up).
+2. When it reports, run `/work`'s Committed check, including its `groundwork:adr-writer` call when the report lists new conventions, then its gates except `build`. A failing gate spends that slice's one fix round with the same worker; a second failure follows `/work`'s step 6 for that slice (the default route escalates once to `groundwork:opus-worker`, working in the same worktree; any other route stops the run, see Giving up).
 3. Tick the slice in the issue body and tell the user in one line.
 
 A worker that stops on a question it cannot answer: ask the user that question in plain words with `AskUserQuestion`, then send the answer to the same worker with `SendMessage`. This is the one place a one-shot run waits.

@@ -154,7 +154,7 @@ With more than one slot, create and set up the worktrees (step 2) for every pick
 
 The worker's report ends one of three ways:
 
-- **Committed.** `git -C <worktree> status --porcelain` prints nothing and `git -C <worktree> log <base>..HEAD --oneline` lists at least one commit. Go to step 4.
+- **Committed.** `git -C <worktree> status --porcelain` prints nothing and `git -C <worktree> log <base>..HEAD --oneline` lists at least one commit. When the report lists new conventions, invoke `groundwork:adr-writer` first, with the worktree path, the issue number, and that part of the report verbatim; it commits the ADRs on the same branch. If it reports a conflict with an existing ADR, treat it as a stop condition (below). Then go to step 4.
 - **Stopped on a stop condition** (requirements conflict, a decision outside its scope, missing information). Not a strike and not Recovery: a person has to answer. Post the worker's question as an issue comment, `gh issue edit <n> --add-label needs-triage --remove-label ready-for-agent,in-progress`, remove the worktree and `git branch -D` its branch, report `stopped: needs decision`. Next issue.
 - **Anything else** (no commits and no stop condition, or work outside the brief): see Recovery.
 
@@ -172,7 +172,7 @@ Run each gate with the Bash tool as one command that enters the worktree and sen
 
 Invoke `groundwork:code-reviewer` with the worktree path, the full spec including acceptance criteria, and your gate results with their log paths, so it does not re-run them. For `chore` issues, invoke it with `model: sonnet` and start the delegation with `Chore review`, which narrows it to completeness, scope, and removals; every other route keeps its default Opus review. A `CHANGES REQUIRED` with a `REROUTE:` finding means the chore needed judgment: skip the fix round and remove the `chore` label (`gh issue edit <n> --remove-label chore`), then delegate once to a fresh `groundwork:sonnet-worker` in the `-retry` worktree and branch, with the finding added to the brief, and give that attempt the full review. This reroute is not the issue's escalation: the attempt has its own fix round, and its strike two escalates to Opus as step 6 says. Verdicts: `PASS`, `PASS WITH NOTES`, or `CHANGES REQUIRED` with findings.
 
-- `CHANGES REQUIRED` with the fix round unspent: send the confirmed findings (location, finding, expected correction) to the original worker with `SendMessage`. Re-run the gates, then send the fix commits to the original reviewer with `SendMessage` for a re-review scoped to the fixes. Fresh agents are for Recovery only.
+- `CHANGES REQUIRED` with the fix round unspent: send the confirmed findings (location, finding, expected correction) to the original worker with `SendMessage`; `Missing ADR` findings go to `groundwork:adr-writer` instead, in the same round. Re-run the gates, then send the fix commits to the original reviewer with `SendMessage` for a re-review scoped to the fixes. Fresh agents are for Recovery only.
 - `CHANGES REQUIRED` after the fix round is strike two.
 
 ### 6. Strike two → escalate or park
@@ -194,7 +194,7 @@ git -C <worktree> push -u origin <branch>
 gh pr create --head <branch> --title "<issue title>" --body-file <worktree-root>/_logs/issue-<n>-pr.md
 ```
 
-PR body: `Closes #<n>`, the worker's summary, gate results with any baseline failures named and the test gate marked as related tests only, reviewer notes if any, and screenshot paths for UI work (`gh` cannot attach images, so the human drags them in). Before opening it, compare its changed files (`git -C <worktree> diff --name-only <base>...HEAD`) with every other open PR from this run (`gh pr view <n> --json files`, numbers from run state); when they overlap, name the other PR and the merge order, older issue first. When this branch adds an ADR whose number another open PR from this run also uses, have the original worker renumber it with `SendMessage` before opening the PR.
+PR body: `Closes #<n>`, the worker's summary, gate results with any baseline failures named and the test gate marked as related tests only, reviewer notes if any, and screenshot paths for UI work (`gh` cannot attach images, so the human drags them in). Before opening it, compare its changed files (`git -C <worktree> diff --name-only <base>...HEAD`) with every other open PR from this run (`gh pr view <n> --json files`, numbers from run state); when they overlap, name the other PR and the merge order, older issue first. When this branch adds an ADR whose number another open PR from this run also uses, invoke `groundwork:adr-writer` to renumber it, giving the next free number, before opening the PR.
 
 Record the PR number in run state and comment the PR link on the issue. Swap its state so later batches skip it while the PR awaits merge: `gh issue edit <n> --add-label in-review --remove-label ready-for-agent`. Keep `in-progress`: the claim stands until the PR merges and `Closes #<n>` closes the issue. Never merge, never enable auto-merge, never force-push. Then remove the worktree and `git branch -D` every local `issue/<n>-*` branch, the failed attempts included; the one that matters is on origin now. Next issue.
 
