@@ -80,11 +80,13 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 ### From idea to PR
 
 1. `/mattpocock-skills:grill-me` to pressure-test the idea.
-2. `/mattpocock-skills:to-spec` to publish it as one spec issue, or `/mattpocock-skills:to-tickets` to split it into several issues joined by native blockers. When `/to-tickets` splits an existing spec issue, remove `ready-for-agent` from the parent; the children carry the work. (`/work` does this itself if it meets such a parent, marking it `ready-for-human`.)
-3. `/mattpocock-skills:triage` on each issue: it posts the agent brief, sets `ready-for-agent`, and applies the routing label (`ui`, `chore`, `complex`, or none).
+2. Optionally `/mattpocock-skills:to-spec` to record it as one spec issue. `/work` never runs a spec itself; it marks an unsplit one `ready-for-human` and asks for step 3.
+3. `/mattpocock-skills:to-tickets` (on the conversation, or on the spec issue: `/to-tickets #<n>`) to split it into issues joined by native blockers. It labels them `ready-for-agent` and, following `docs/agents/triage-labels.md`, gives each its routing label (`ui`, `chore`, `complex`, or none). No `/triage` pass is needed. A split spec keeps `ready-for-agent`; `/work` marks such a parent `ready-for-human` when it meets one.
 4. `/groundwork:work` for one issue or a short queue in the daytime; `/groundwork:parallel-work` overnight for several issues that do not block each other (name them, e.g. `#42 #57`, to run only those). A blocked issue waits until its blocker's PR merges, so a chain of N dependent issues takes N runs with a human merge between each.
 
-`/to-spec` and `/to-tickets` label their issues `ready-for-agent` themselves, so step 3 is easy to skip. `/work` and `/parallel-work` send any issue without triage's `## Agent Brief` comment, or with a blocker written only as text, back to `needs-triage`. The `native-blockers` hook stops text blockers earlier, when an issue is created or edited.
+Issues that did not come from `/to-tickets` (bug reports, playtester reports, anything someone else filed) go through `/mattpocock-skills:triage` instead: it checks the request is not already built, reproduces bugs, writes an agent brief, and sets `ready-for-agent` with a routing label. `/work` treats the body plus that brief as the spec.
+
+`/work` and `/parallel-work` send any issue without testable acceptance criteria, or with a blocker written only as text, back to `needs-triage`. An issue that arrives without a routing label is classified from its spec and labelled before it is routed. The `native-blockers` hook stops text blockers earlier, when an issue is created or edited.
 
 Issues an agent run has touched carry `in-progress` until their PR merges. Preflight lists every `in-progress` issue it did not claim itself: one still labelled `ready-for-agent` is either being worked by another run or was orphaned by a crashed one; one labelled `ready-for-human` with no open PR had its PR closed without merging. A human removes `in-progress` (and any leftover `issue/<n>-*` branch) to put it back in the queue.
 

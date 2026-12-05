@@ -14,7 +14,7 @@ Request: `$ARGUMENTS`. If its first word is `low`, `medium`, `high`, `xhigh`, or
 
 - **Empty:** batch mode over the whole queue.
 - **An issue number** (`42` or `#42`): batch mode on that one issue. Step 0 runs as usual, then the queue is just that issue, and it must pass step 1 like any other.
-- **Anything else**, such as a described task, a bug report, or a spec pasted in: refuse. Do not start any work, not even exploring the repo. Reply that `/work` only runs GitHub issues and that the work needs one first: `/mattpocock-skills:to-spec` or `/mattpocock-skills:to-tickets` to create it, then `/mattpocock-skills:triage`. Then stop.
+- **Anything else**, such as a described task, a bug report, or a spec pasted in: refuse. Do not start any work, not even exploring the repo. Reply that `/work` only runs GitHub issues and that the work needs one first: `/mattpocock-skills:to-tickets` to create it (from a plan, a conversation, or a `/to-spec` issue), or `/mattpocock-skills:triage` for a bug report. Then stop.
 
 ## Caveman gate
 
@@ -84,13 +84,14 @@ A non-zero exit from any of these stops the batch with the error (an old `gh` wi
 - **Blocked.** Every `blockedBy` entry whose state is `OPEN` is a still-open blocker: skip without commenting or relabelling and report `skipped: blocked by #<x>`. A blocker clears only when its issue closes (its PR merged).
 - **Parent.** A count above zero means `/to-tickets` split this issue into sub-issues and the children carry the work: comment that, swap `ready-for-agent` for `ready-for-human`, report `skipped: parent`.
 - **Claimed.** If `labels` now contains `in-progress` or lacks `ready-for-agent`, another run or a person took it after preflight: report `skipped: claimed`.
+- **Unsplit spec.** A body with a `## User Stories` section and no `## Acceptance criteria` section is a whole `/to-spec` spec, too big for one worker. Comment that it needs `/mattpocock-skills:to-tickets #<n>` first, swap `ready-for-agent` for `ready-for-human`, report `skipped: spec`.
 
-Then two triage checks. Failing either means the issue skipped `/triage` or was set up wrong: comment why, swap `ready-for-agent` for `needs-triage`, report `skipped: untriaged`, move on.
+Issues come ready from `/to-tickets` or from `/triage`; neither has to follow the other. Then two checks. Failing either means the issue was set up wrong: comment why, swap `ready-for-agent` for `needs-triage`, report `skipped: untriaged`, move on.
 
-- **Agent brief.** Some comment must contain a line that is exactly `## Agent Brief`; `/triage` posts it (after its disclaimer line) when it moves an issue to `ready-for-agent`, so it never starts the comment. The latest such comment is the brief. Issues that `/to-spec` or `/to-tickets` labelled directly have none.
+- **Acceptance criteria.** The spec is the body plus the latest comment containing a line that is exactly `## Agent Brief`, when `/triage` posted one. It must hold testable acceptance criteria that do not contradict each other.
 - **Native blockers only.** The body and comments must not name a blocker as text ("Blocked by #12", "depends on #12", a `## Blocked by` list) unless every issue named is in `blockedBy` or already closed. A text-only dependency is invisible to the check above, so the issue could start before its blocker.
 
-The body plus the agent brief is the spec. If acceptance criteria are missing or contradictory, skip: comment why, swap `ready-for-agent` for `needs-triage`, move on.
+**Routing label.** When the issue has none of `ui`, `chore`, `complex`, classify it from its spec, never from the code: `ui` when the change is visual or interface work someone has to see, `chore` when it is one mechanical pattern applied as the spec names it, `complex` when it is cross-cutting, security- or data-sensitive, or the spec itself flags it as risky, otherwise none. Apply a chosen label with `gh issue edit <n> --add-label <label>` and report `routed: <label> (classified)`.
 
 If the work requires a schema migration or any destructive data operation not explicitly pre-approved in the issue, do not attempt it: comment, then `gh issue edit <n> --add-label ready-for-human --remove-label ready-for-agent`, move on.
 
@@ -121,7 +122,7 @@ Every later attempt on the same issue gets a fresh worktree and branch with a su
 
 The first matching row wins.
 
-Delegate with: the issue number and full brief, the worktree's absolute path (all work happens there), constraints and the out-of-scope list, and the test baseline. For `ui` work, also name the screenshot folder `<worktree-root>/_screenshots/issue-<n>`. One issue = one worker invocation; do not split an issue across workers unless the brief itself defines independent units. When the request set a worker effort, pass it as `effort` on every worker delegation, escalations and Recovery included; `groundwork:code-reviewer` keeps its own.
+Delegate with: the issue number and full spec, the worktree's absolute path (all work happens there), constraints and the out-of-scope list, and the test baseline. For `ui` work, also name the screenshot folder `<worktree-root>/_screenshots/issue-<n>`. One issue = one worker invocation; do not split an issue across workers unless the brief itself defines independent units. When the request set a worker effort, pass it as `effort` on every worker delegation, escalations and Recovery included; `groundwork:code-reviewer` keeps its own.
 
 The worker's report ends one of three ways:
 
@@ -139,7 +140,7 @@ Run each gate with the Bash tool as one command that enters the worktree and sen
 
 ### 5. Review
 
-Invoke `groundwork:code-reviewer` with the worktree path, the full brief including acceptance criteria, and your gate results with their log paths, so it does not re-run them. For `chore` issues, invoke it with `model: sonnet`; every other route keeps its default Opus review. Verdicts: `PASS`, `PASS WITH NOTES`, or `CHANGES REQUIRED` with findings.
+Invoke `groundwork:code-reviewer` with the worktree path, the full spec including acceptance criteria, and your gate results with their log paths, so it does not re-run them. For `chore` issues, invoke it with `model: sonnet`; every other route keeps its default Opus review. Verdicts: `PASS`, `PASS WITH NOTES`, or `CHANGES REQUIRED` with findings.
 
 - `CHANGES REQUIRED` with the fix round unspent: send the confirmed findings (location, finding, expected correction) to the original worker with `SendMessage`. Re-run the gates, then send the fix commits to the original reviewer with `SendMessage` for a re-review scoped to the fixes. Fresh agents are for Recovery only.
 - `CHANGES REQUIRED` after the fix round is strike two.

@@ -93,7 +93,7 @@ gh label create chore --force --color C5DEF5 --description "Routes to the Haiku 
 gh label create complex --force --color 5319E7 --description "Routes to the Opus worker"
 ```
 
-Then, if `docs/agents/triage-labels.md` has no section on routing labels, add one: every issue `/triage` moves to `ready-for-agent` gets exactly one of `ui` (visual or interface work), `chore` (mechanical, pattern-following), `complex` (cross-cutting or risky), or none (the default Sonnet route).
+Then, if `docs/agents/triage-labels.md` has no section on routing labels, add one: every issue that any skill (`/to-tickets` or `/triage`) labels `ready-for-agent` also gets exactly one of `ui` (visual or interface work someone has to see), `chore` (one mechanical pattern, applied as the issue names it), `complex` (cross-cutting, security- or data-sensitive, or risky), or none (the default Sonnet route). `/work` classifies an issue that arrives without one, so a missed label costs a guess, not a wrong worker.
 
 ### 7. Report
 

@@ -24,7 +24,7 @@ Before reporting any issue event, check the claim against a tool result from thi
 
 ## Picking issues
 
-Run step 0 (Preflight) once. Then fill the slots from the queue, oldest first, running step 1 (Brief) on each issue as you pick it. When the request names issues, the queue is exactly those issues in the order given, whether or not preflight's queue listed them; each must still pass step 1, so one that is not `ready-for-agent`, is claimed, untriaged, or blocked is skipped like any other. A skipped issue takes no slot. An issue blocked by an issue that is in flight stays skipped: a blocker clears only when its issue closes, so naming a blocker and its dependent together runs only the blocker.
+Run step 0 (Preflight) once. Then fill the slots from the queue, oldest first, running step 1 (Brief) on each issue as you pick it. When the request names issues, the queue is exactly those issues in the order given, whether or not preflight's queue listed them; each must still pass step 1, so one that is not `ready-for-agent`, is claimed, untriaged, an unsplit spec, or blocked is skipped like any other. A skipped issue takes no slot. An issue blocked by an issue that is in flight stays skipped: a blocker clears only when its issue closes, so naming a blocker and its dependent together runs only the blocker.
 
 At most one `ui` issue is in flight at a time, because its worker runs the `dev` gate and drives a browser, editor, or emulator, and two would compete for ports and that one window. When the next issue is `ui` and one is already in flight, pick the next non-`ui` issue and come back to it when the slot frees.
 
