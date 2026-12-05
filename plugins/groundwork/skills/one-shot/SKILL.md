@@ -85,6 +85,7 @@ Finish with a short plain message, not a table:
 - how to try it, step by step, on their machine
 - anything nobody could check automatically (for `ui` work with `Unattended: no`, that they need to look at it themselves, and exactly where)
 - the pull request link, and that merging it is their call
+- any skill gap a worker reported, in plain words ("the workers had no guide for X and worked it out themselves"), and that `/groundwork:find-skills X` looks for one
 - what was cut for size, as the request to paste for a second run
 
 ## Giving up

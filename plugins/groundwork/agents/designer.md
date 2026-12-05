@@ -42,6 +42,10 @@ If a screen cannot be verified, say so. Never imply visual verification that did
 
 A convention is any pattern, naming rule, structure, dependency, or boundary that later work is expected to follow. Follow the existing ones wherever you can. When your change introduces one that neither `AGENTS.md`'s `## Conventions` nor an existing ADR records, or replaces a recorded one, do not write the ADR yourself: the `groundwork:adr-writer` agent does, from your report. List each one under **New conventions** in your report: the rule, where the code introduces it, why you chose it, and what you rejected. Write `New conventions: none` when there are none. An unreported convention fails review.
 
+## Skills
+
+Before working in an area one of the skills listed in your context covers, load it with the `Skill` tool and follow it. When the task needed knowledge no listed skill covers and you had to work it out from scratch (an unfamiliar API, tool, engine feature, or file format), report it as a **Skill gap**: the area in a few words, and what you had to figure out. Never search for or install a skill yourself; a person decides that from your report. Write `Skill gaps: none` when there were none.
+
 ## Verification
 
 Run every `AGENTS.md` gate, including the build. Never claim a check passed unless it ran.
@@ -60,3 +64,4 @@ Stop and report when the Figma file cannot be read, the mockups contradict each 
 6. Gates run, with results
 7. Decisions the user should review
 8. New conventions, or `none`
+9. Skill gaps, or `none`

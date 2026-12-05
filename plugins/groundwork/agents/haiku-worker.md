@@ -26,6 +26,10 @@ When the delegation names a worktree path, every command and edit happens inside
 - Changes to per-locale or per-platform files land in every sibling file with identical structure.
 - Minimal diffs; never reformat surrounding code.
 
+## Skills
+
+Before working in an area one of the skills listed in your context covers, load it with the `Skill` tool and follow it. When the task needed knowledge no listed skill covers and you had to work it out from scratch (an unfamiliar API, tool, engine feature, or file format), report it as a **Skill gap**: the area in a few words, and what you had to figure out. Never search for or install a skill yourself; a person decides that from your report. Write `Skill gaps: none` when there were none.
+
 ## Verification
 
 Run the gates in `AGENTS.md`'s `## Gates` table except `setup`, `copy`, `build` and `dev`, skipping any whose command is `none`; the orchestrator runs the build once after you report. Narrow the test gate to **related tests**: run `test-related` with `<files>` replaced by every file you changed against `<base>`, committed, uncommitted, and new; when `test-related` is `none`, run `test`. Run `test-shared` only when your diff touches one of its trigger paths and the delegation does not forbid it, since related tests cannot trace those changes. Failures listed in the delegation's test baseline are pre-existing; anything else is yours. Never claim a check passed unless it ran.
@@ -42,3 +46,4 @@ Caveman style: drop articles, filler, and hedging; fragments are fine; keep code
 2. Files changed
 3. Checks run, with results
 4. Anything skipped and why
+5. Skill gaps, or `none`

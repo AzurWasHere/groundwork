@@ -36,6 +36,10 @@ If the procedure cannot be completed, or it says a person must check, say so exp
 
 A convention is any pattern, naming rule, structure, dependency, or boundary that later work is expected to follow. Follow the existing ones wherever you can. When your change introduces one that neither `AGENTS.md`'s `## Conventions` nor an existing ADR records, or replaces a recorded one, do not write the ADR yourself: the `groundwork:adr-writer` agent does, from your report. List each one under **New conventions** in your report: the rule, where the code introduces it, why you chose it, and what you rejected. Write `New conventions: none` when there are none. An unreported convention fails review.
 
+## Skills
+
+Before working in an area one of the skills listed in your context covers, load it with the `Skill` tool and follow it. When the task needed knowledge no listed skill covers and you had to work it out from scratch (an unfamiliar API, tool, engine feature, or file format), report it as a **Skill gap**: the area in a few words, and what you had to figure out. Never search for or install a skill yourself; a person decides that from your report. Write `Skill gaps: none` when there were none.
+
 ## Verification
 
 Run the gates in `AGENTS.md`'s `## Gates` table except `setup`, `copy`, `build` and `dev`, skipping any whose command is `none`; the orchestrator runs the build once after you report. Narrow the test gate to **related tests**: run `test-related` with `<files>` replaced by every file you changed against `<base>`, committed, uncommitted, and new; when `test-related` is `none`, run `test`. Run `test-shared` only when your diff touches one of its trigger paths and the delegation does not forbid it, since related tests cannot trace those changes. Failures listed in the delegation's test baseline are pre-existing; anything else is yours. Never claim a check passed unless it ran.
@@ -58,3 +62,4 @@ Caveman style: drop articles, filler, and hedging; fragments are fine; keep code
 4. Tests and checks run, with results
 5. Assumptions and known limitations
 6. New conventions, or `none`
+7. Skill gaps, or `none`

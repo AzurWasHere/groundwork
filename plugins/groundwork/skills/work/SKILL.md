@@ -35,7 +35,7 @@ Report one line per issue event. Shell variables and the working directory do no
 
 ## Run state
 
-A long run gets compacted, and a summary can drop the exact IDs and counts the run depends on. Keep them in a file instead: `<worktree-root>/_logs/work-run.md`; one run per repo at a time. Overwrite it at the end of preflight with the run's settings (worker effort, slots, test baseline), then keep one line per issue: number, branch, worktree, route, worker agent id, reviewer agent id, fix round spent or not, strikes, attempt (`first`, `opus`, `retry`), PR number, and status. Update the line after every issue event, before reporting it.
+A long run gets compacted, and a summary can drop the exact IDs and counts the run depends on. Keep them in a file instead: `<worktree-root>/_logs/work-run.md`; one run per repo at a time. Overwrite it at the end of preflight with the run's settings (worker effort, slots, test baseline), then keep one line per issue: number, branch, worktree, route, worker agent id, reviewer agent id, fix round spent or not, strikes, attempt (`first`, `opus`, `retry`), PR number, skill gaps the worker reported, and status. Update the line after every issue event, before reporting it.
 
 When your context starts from a compaction summary, re-read the run-state file before the next step and trust it over the summary.
 
@@ -200,7 +200,7 @@ Record the PR number in run state and comment the PR link on the issue. Swap its
 
 ### End of batch
 
-Stop picking when the queue is empty and finish every issue in flight. Then one summary table: issue, route (`sonnet → opus` when escalated), result (PR link / parked / stopped / skipped), gate status. Then any worktrees left behind. Nothing else.
+Stop picking when the queue is empty and finish every issue in flight. Then one summary table: issue, route (`sonnet → opus` when escalated), result (PR link / parked / stopped / skipped), gate status. Then any worktrees left behind. Then, when any worker reported a skill gap, one list: each distinct gap with the issues that hit it, and one line saying `/groundwork:find-skills <area>` is how to look for a skill that covers it. Never search for or install a skill during a run. Nothing else.
 
 ## Recovery
 

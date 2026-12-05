@@ -50,6 +50,8 @@ It proves every gate command by running it before writing it down, asks you abou
 
 **New conventions need an ADR.** A worker that introduces a convention (a pattern, naming rule, structure, dependency, or boundary later work must follow) lists it in its report. The router then calls the `adr-writer` agent, which checks the code, writes a numbered ADR in the `adr` folder and a line in `## Conventions` pointing at it, and commits both on the same branch. The code reviewer returns `CHANGES REQUIRED` with a `Missing ADR` finding for any convention nobody reported, which also goes to `adr-writer`. The chore worker stops instead of inventing one, and `intake` has conventions recorded before tickets are written.
 
+**Skill gaps are reported, never filled mid-run.** Workers load any installed skill that covers the area they are working in. When none does and they had to work something out from scratch, they report a skill gap; `/work` lists the gaps at the end of the run and `/one-shot` mentions them in its hand-over. Nothing is searched for or installed during a run: you decide, with `/groundwork:find-skills <area>`.
+
 To add a platform, add a profile file with the same sections as the others (`Detect`, `Questions`, `Gates`, `Visual verification`, `Conventions`, `Review checklist`, `Settings`).
 
 ## groundwork
