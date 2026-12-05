@@ -3,7 +3,6 @@ name: work
 description: Run the ready-for-agent GitHub issue queue autonomously, one issue at a time or several in parallel, or only the issues you name. Refuses any work that has no GitHub issue. Routes each issue to a fresh worker in its own worktree, re-runs the gates, gets a code review, then opens a PR or parks the issue.
 argument-hint: "[overnight] [low|medium|high|xhigh|max] [slots 1-6] [#issue ...; omit to run the whole queue]"
 disable-model-invocation: true
-model: opus
 ---
 
 # Work
@@ -40,7 +39,7 @@ When your context starts from a compaction summary, re-read the run-state file b
 
 ## Session checks
 
-Before preflight, check the **session model**: it must be Opus or Fable (`/model opus`, the default, or `/model fable` to opt in). This file's `model` line lasts only for the current turn and a run spans many, and a Sonnet or Haiku router drifts on the run's rules. If it is Sonnet or Haiku, say so and stop.
+Before preflight, check the **model you are running on**: it must be Opus or Fable. This skill sets no model of its own, because a skill's model lasts one turn and a run spans many; the session model is the router for the whole run. A Sonnet or Haiku router drifts on the run's rules, so if you are one, say so, tell the user to run `/model opus` (or `/model fable`) and start again, and stop.
 
 **Attended run with more than one slot** (no `overnight`): before preflight, state the plan in one line (slots, and the named issues or "whole queue") and wait for the user's OK. A bare number may have been meant as an issue.
 
@@ -91,6 +90,8 @@ When every run on that commit completed with `success`, each gate that a workflo
 Fill the slots from the queue in order, running step 1 (Brief) on each issue as you pick it. A named issue must pass step 1 like any other, whether or not preflight's queue listed it; one that is not `ready-for-agent`, is claimed, untriaged, an unsplit spec, or blocked is skipped. A skipped issue takes no slot. An issue blocked by one in flight stays skipped: a blocker clears only when its issue closes, so naming a blocker and its dependent together runs only the blocker.
 
 At most one `ui` issue is in flight at a time, because its worker runs the `dev` gate and drives a browser, editor, or emulator, and two would compete for ports and that one window. When the next issue is `ui` and one is already in flight, pick the next non-`ui` issue and come back to it when the slot frees.
+
+In an overnight run, when `AGENTS.md`'s `## Visual verification` section starts with `Unattended: no`, skip every `ui` issue without commenting or relabelling and report `skipped: ui needs an attended run`: its verification needs a person at the machine, and a PR nobody saw working is not worth opening.
 
 When an issue leaves (PR opened, parked, stopped, or skipped), fill its slot with the next issue. An escalation or Recovery attempt keeps the issue's slot. Take in-flight issues in the order their workers finish, not queue order, and carry each through the report check, step 4, step 5, and step 6 or 7.
 
@@ -167,7 +168,7 @@ Run each gate with the Bash tool as one command that enters the worktree and sen
 
 ### 5. Review
 
-Invoke `groundwork:code-reviewer` with the worktree path, the full spec including acceptance criteria, and your gate results with their log paths, so it does not re-run them. For `chore` issues, invoke it with `model: sonnet` and start the delegation with `Chore review`, which narrows it to completeness, scope, and removals; every other route keeps its default Opus review. A `CHANGES REQUIRED` with a `REROUTE:` finding means the chore needed judgment: skip the fix round and remove the `chore` label (`gh issue edit <n> --remove-label chore`), then treat it as Recovery, with `groundwork:sonnet-worker` as the fresh worker, the finding added to the brief, and the full review afterwards. Verdicts: `PASS`, `PASS WITH NOTES`, or `CHANGES REQUIRED` with findings.
+Invoke `groundwork:code-reviewer` with the worktree path, the full spec including acceptance criteria, and your gate results with their log paths, so it does not re-run them. For `chore` issues, invoke it with `model: sonnet` and start the delegation with `Chore review`, which narrows it to completeness, scope, and removals; every other route keeps its default Opus review. A `CHANGES REQUIRED` with a `REROUTE:` finding means the chore needed judgment: skip the fix round and remove the `chore` label (`gh issue edit <n> --remove-label chore`), then delegate once to a fresh `groundwork:sonnet-worker` in the `-retry` worktree and branch, with the finding added to the brief, and give that attempt the full review. This reroute is not the issue's escalation: the attempt has its own fix round, and its strike two escalates to Opus as step 6 says. Verdicts: `PASS`, `PASS WITH NOTES`, or `CHANGES REQUIRED` with findings.
 
 - `CHANGES REQUIRED` with the fix round unspent: send the confirmed findings (location, finding, expected correction) to the original worker with `SendMessage`. Re-run the gates, then send the fix commits to the original reviewer with `SendMessage` for a re-review scoped to the fixes. Fresh agents are for Recovery only.
 - `CHANGES REQUIRED` after the fix round is strike two.
@@ -201,4 +202,4 @@ Stop picking when the queue is empty and finish every issue in flight. Then one 
 
 ## Recovery
 
-Worker failed or went off-spec without a stop condition: diagnose whether the brief was ambiguous, fix the brief, delegate once more to a fresh worker in the `-retry` worktree and branch. On the Sonnet route that fresh worker is `groundwork:opus-worker` in the `-opus` worktree, and it counts as the issue's one escalation. Never repeat an identical delegation. Environment failures (install, port, lock) are not strikes: fix and retry the step. If the same environment failure repeats twice, park the issue and note it.
+Worker failed or went off-spec without a stop condition: diagnose whether the brief was ambiguous, fix the brief, delegate once more to a fresh worker in the `-retry` worktree and branch. On the Sonnet route that fresh worker is `groundwork:opus-worker` in the `-opus` worktree, and it counts as the issue's one escalation. A chore reroute (step 5) is not Recovery and follows its own rule. Never repeat an identical delegation. Environment failures (install, port, lock) are not strikes: fix and retry the step. If the same environment failure repeats twice, park the issue and note it.

@@ -27,6 +27,8 @@
 
 ## Visual verification
 
+Unattended: yes
+
 1. Load the `agent-browser` skill, then run `agent-browser skills get core` for usage; if the command is missing, use `npx agent-browser`.
 2. Start `dev` inside the worktree on a free port other than 3000, which the user may be using.
 3. Exercise the changed UI: navigate, interact, check the console for errors, and confirm each acceptance criterion visually. Check every shipped locale and a narrow viewport (about 390px).

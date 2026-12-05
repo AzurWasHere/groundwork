@@ -30,7 +30,7 @@ Whatever the interview settles, each command proven by running it. Prefer what C
 
 ## Visual verification
 
-From the interview. When nothing can be seen by an agent: list exact steps for a person to check, and report the change as not visually verified.
+From the interview, starting with `Unattended: yes` only when an agent can finish every step alone. When nothing can be seen by an agent: `Unattended: no`, list exact steps for a person to check, and report the change as not visually verified.
 
 ## Conventions
 

@@ -16,7 +16,7 @@ Any of `default.project.json` (or another `*.project.json`), `rokit.toml`, `aftm
 
 | Gate           | Proposal                                                                                                                                                                 | Notes                                                                                                                       |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `setup`        | `rokit install`, then `wally install` when `wally.toml` exists, then `rojo sourcemap default.project.json --output sourcemap.json`, then fetch Roblox type definitions | Definitions: `curl -sSfL -o globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau`; gitignore it and `sourcemap.json` unless the repo commits them. |
+| `setup`        | `rokit install && wally install && rojo sourcemap default.project.json --output sourcemap.json && curl -sSfL -o globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau` | Drop `wally install` when there is no `wally.toml`. The `curl` fetches the Roblox type definitions `typecheck` needs; gitignore that file and `sourcemap.json` unless the repo commits them. |
 | `copy`         | `none`                                                                                                                                                                   | Add any untracked secrets file the repo uses for Open Cloud keys.                                                           |
 | `lint`         | `selene src`                                                                                                                                                             | Point at every source root the project file maps.                                                                           |
 | `format`       | `stylua --check src`                                                                                                                                                     | Offer a `stylua.toml` when missing.                                                                                         |
@@ -33,7 +33,7 @@ Any of `default.project.json` (or another `*.project.json`), `rokit.toml`, `aftm
 
 Pick the variant that matches the answers to the questions. Write only that one into `AGENTS.md`.
 
-**Agent, all content in Rojo.**
+**Agent, all content in Rojo.** First line: `Unattended: yes`.
 
 1. Build the worktree's place to the screenshot folder the delegation names: `rojo build default.project.json --output <screenshot-folder>/verify.rbxl`.
 2. Open it in Studio (`Start-Process <path> -PassThru` on Windows, `open <path>` on macOS) and record the process id.
@@ -42,9 +42,9 @@ Pick the variant that matches the answers to the questions. Write only that one 
 5. Capture the changed states with the MCP's screen capture into the screenshot folder, read the console output for errors, and list the paths.
 6. Stop the play session and close that Studio process without saving.
 
-**Agent, part of the content only in a Studio place.** Same as above, except steps 1 and 2: the user's Studio must be open on the place with the Rojo plugin connected to the worktree's `dev` server. If no connected instance shows the worktree's code, stop and report verification as impossible.
+**Agent, part of the content only in a Studio place.** First line: `Unattended: no`, because a person has to connect Studio to the worktree. Same as above, except steps 1 and 2: the user's Studio must be open on the place with the Rojo plugin connected to the worktree's `dev` server. If no connected instance shows the worktree's code, stop and report verification as impossible.
 
-**User play-tests.** Do not open Studio or start a play session. Report exact steps for the user: which place, where to stand, what to press, what should happen. Report the change as not visually verified.
+**User play-tests.** First line: `Unattended: no`. Do not open Studio or start a play session. Report exact steps for the user: which place, where to stand, what to press, what should happen. Report the change as not visually verified.
 
 ## Conventions
 

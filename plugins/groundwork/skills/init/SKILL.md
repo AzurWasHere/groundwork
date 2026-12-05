@@ -19,7 +19,7 @@ Talk to the user in short plain sentences. Ask with `AskUserQuestion` whenever a
 
 ### `## Gates`
 
-A table with the columns `Gate`, `Command`, `Notes`, and exactly these rows, in this order. A command that does not apply is `none`. Commands run from the root of the worktree they are in.
+A table with the columns `Gate`, `Command`, `Notes`, and exactly these rows, in this order. A command that does not apply is `none`. Commands run from the root of the worktree they are in. Each command is one shell line that works in Bash; a gate that needs several steps chains them with `&&`, never prose like "then".
 
 | Gate           | Meaning                                                                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ A table with the columns `Gate`, `Command`, `Notes`, and exactly these rows, in 
 
 ### `## Visual verification`
 
-The procedure the `ui` route's worker follows to see its change working, written as numbered steps an agent can do with the tools this platform has. Where no agent can see the result, the procedure is to list exact steps for a person to check, and the worker reports the change as not visually verified.
+Its first line is `Unattended: yes` or `Unattended: no`: whether an agent can complete the procedure with nobody at the machine. `/groundwork:work overnight` skips `ui` issues when it is `no`. Then the procedure the `ui` route's worker follows to see its change working, written as numbered steps an agent can do with the tools this platform has. Where no agent can see the result, the procedure is to list exact steps for a person to check, and the worker reports the change as not visually verified.
 
 ### `## Conventions`
 
@@ -76,7 +76,7 @@ Show the profile's visual-verification procedure, conventions and review checkli
 
 - **`AGENTS.md`.** Create it, or replace only the four contract sections in place and keep every other section untouched. Above them, keep or add a one-paragraph description of the repo. Show the user the diff before writing when the file already existed.
 - **`CLAUDE.md`.** Claude Code reads `CLAUDE.md`, not `AGENTS.md`, so make sure `CLAUDE.md` contains a line `@AGENTS.md`. Create it with only that line if missing; otherwise add the line at the top.
-- **`.claude/settings.json`.** Start from `settings.base.json` in this skill's directory. Replace `REPO_NAME` with the repo's folder name. Add an allow rule pair for every gate command except `copy`, as `Bash(<command> *)` and `PowerShell(<command> *)` with the command written exactly as in the table, plus the profile's extra allow and ask rules. If the file exists, merge: keep the user's rules, add the missing ones, never remove an ask rule.
+- **`.claude/settings.json`.** Start from `settings.base.json` in this skill's directory. Replace `REPO_NAME` with the repo's folder name. Add an allow rule pair for every gate command except `copy`, as `Bash(<command> *)` and `PowerShell(<command> *)`. Permission rules are checked against each part of a chained command separately, so split a gate on `&&` and write one pair per part, each part exactly as in the table and without `<files>` or `<port>` placeholders (end the rule before them); plus the profile's extra allow and ask rules. If the file exists, merge: keep the user's rules, add the missing ones, never remove an ask rule.
 - **`.gitignore`.** Add whatever the gates produce that must not be committed (build outputs, screenshot folders), if not already ignored.
 
 ### 6. Labels and triage docs

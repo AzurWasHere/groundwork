@@ -33,7 +33,7 @@ Every agent reads its platform facts from the repo's `AGENTS.md`, in four sectio
 | Section                  | What it holds                                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `## Gates`               | One command per gate: `setup`, `copy`, `lint`, `format`, `typecheck`, `test`, `test-related`, `test-shared`, `build`, `dev`. |
-| `## Visual verification` | How the `ui` worker sees its change: a browser, Roblox Studio through its MCP server, or steps for a person.           |
+| `## Visual verification` | How the `ui` worker sees its change: a browser, Roblox Studio through its MCP server, or steps for a person. Starts with `Unattended: yes` or `no`. |
 | `## Conventions`         | The platform's binding rules, one line each.                                                                          |
 | `## Review checklist`    | What the code reviewer checks on this platform, after its generic correctness and security pass.                      |
 
@@ -77,7 +77,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 - **`gh` 2.94 or newer**, logged in, on every machine that runs `/work`. Native blockers, sub-issues and `--json blockedBy` arrived in 2.94.
 - **`node`** on `PATH`, for the `native-blockers` hook.
 - The tracker docs from `/mattpocock-skills:setup-matt-pocock-skills` (`docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`). `/groundwork:init` runs or asks for it.
-- **Overnight runs** need the session in auto mode and on Opus or Fable: `/model opus` (or `/model fable` to opt in), then `/groundwork:work overnight` (3 slots; add a number from 1 to 6 to change it). Every run stops on a Sonnet or Haiku session; an overnight run also stops when auto mode is off. An attended run with more than one slot states its plan and waits for your OK first.
+- **Overnight runs** need the session in auto mode and on Opus or Fable: `/model opus` (or `/model fable` to opt in), then `/groundwork:work overnight` (3 slots; add a number from 1 to 6 to change it). `/work` sets no model itself, so the session model routes the whole run; every run stops on a Sonnet or Haiku session, and an overnight run also stops when auto mode is off. Overnight runs skip `ui` issues in repos whose visual verification needs a person (`Unattended: no`). An attended run with more than one slot states its plan and waits for your OK first.
 
 ### From idea to PR
 
