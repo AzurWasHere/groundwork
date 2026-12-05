@@ -1,5 +1,5 @@
 // PreToolUse hook: refuse `gh issue create|edit` when the issue body names a blocker as text.
-// /work and /parallel-work only see GitHub's native issue dependencies, so a text blocker lets an issue start too early.
+// /work only sees GitHub's native issue dependencies, so a text blocker lets an issue start too early.
 const fs = require('fs');
 const path = require('path');
 
@@ -32,7 +32,7 @@ function check(input) {
     .find((segment) => TEXT_BLOCKER.test(segment + '\n' + bodyFileText(segment, input.cwd)));
   if (!offending) return null;
   return 'Blocked: this issue body names a blocker as text. Blocking relationships must be GitHub native issue dependencies, '
-    + 'which /work and /parallel-work check before starting an issue. Remove the dependency from the body and set it natively '
+    + 'which /work checks before starting an issue. Remove the dependency from the body and set it natively '
     + '(gh 2.94 or newer): `gh issue create --blocked-by <n>,<n> ...` or `gh issue edit <issue> --add-blocked-by <blocker>`. '
     + 'On an older gh: `gh api --method POST repos/{owner}/{repo}/issues/<issue>/dependencies/blocked_by -F issue_id=<blocker database id>`.';
 }

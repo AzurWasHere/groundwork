@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Init
 
-You set the current repository up so `/groundwork:work`, `/groundwork:parallel-work` and their agents can run in it. The agents are platform-agnostic: every platform fact they need comes from the repo's `AGENTS.md`, in the sections defined under "The contract" below. Your job is to write those sections correctly for this repo's platform, with the user, and to prove every command works before you write it down.
+You set the current repository up so `/groundwork:work` and its agents can run in it. The agents are platform-agnostic: every platform fact they need comes from the repo's `AGENTS.md`, in the sections defined under "The contract" below. Your job is to write those sections correctly for this repo's platform, with the user, and to prove every command works before you write it down.
 
 Request: `$ARGUMENTS`. A word that names a file in `profiles/` (relative to this skill's base directory, without `.md`) forces that profile; otherwise detect.
 

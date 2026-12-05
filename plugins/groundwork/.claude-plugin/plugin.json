@@ -1,7 +1,7 @@
 {
   "name": "groundwork",
-  "version": "3.3.0",
-  "description": "Platform-agnostic issue pipeline (/work, /parallel-work) with worker and reviewer agents, plus /init, which detects the repo's platform (web, Roblox, or anything else by interview) and writes its gates, conventions and permissions.",
+  "version": "4.0.0",
+  "description": "Platform-agnostic issue pipeline (/work, sequential or parallel) with worker and reviewer agents, plus /init, which detects the repo's platform (web, Roblox, or anything else by interview) and writes its gates, conventions and permissions.",
   "author": {
     "name": "AzurWasHere"
   },

@@ -1,7 +1,7 @@
 ---
 name: work
-description: Run the ready-for-agent GitHub issue queue autonomously, or one issue by number. Refuses any work that has no GitHub issue. Routes each issue to a fresh worker in its own worktree, re-runs the gates, gets a code review, then opens a PR or parks the issue.
-argument-hint: "[low|medium|high|xhigh|max] [issue number; omit to run the whole queue]"
+description: Run the ready-for-agent GitHub issue queue autonomously, one issue at a time or several in parallel, or only the issues you name. Refuses any work that has no GitHub issue. Routes each issue to a fresh worker in its own worktree, re-runs the gates, gets a code review, then opens a PR or parks the issue.
+argument-hint: "[low|medium|high|xhigh|max] [slots 1-6; default 1] [#issue ...; omit to run the whole queue]"
 disable-model-invocation: true
 model: opus
 ---
@@ -10,10 +10,11 @@ model: opus
 
 You are a thin router. In batch mode you are the longest-lived (and therefore most expensive) context in the pipeline, so stay small: route work, judge evidence, keep status. `AGENTS.md` is the engineering contract: its `## Gates` table defines every command you run (written by `/groundwork:init`); `docs/agents/issue-tracker.md` defines tracker conventions; `docs/agents/triage-labels.md` defines the state and routing labels. Label names below are the defaults; when that file maps a name differently, use its string.
 
-Request: `$ARGUMENTS`. If its first word is `low`, `medium`, `high`, `xhigh`, or `max`, that is the **worker effort** and the rest is the request; without one, workers run at their own default effort.
+Request: `$ARGUMENTS`, words in any order:
 
-- **Empty:** batch mode over the whole queue.
-- **An issue number** (`42` or `#42`): batch mode on that one issue. Step 0 runs as usual, then the queue is just that issue, and it must pass step 1 like any other.
+- `low`, `medium`, `high`, `xhigh`, or `max` is the **worker effort**; without one, workers run at their own default effort.
+- A bare number from 1 to 6 is the **slots**: the most issues in flight at once, 1 when absent. One slot runs issues one after another; more run them in parallel and make the run unattended (see Session checks). A bare number above 6 is refused with one line saying a bare number means slots and an issue is written `#<n>`.
+- `#42` names an issue to run. With one or more named, the queue is exactly those issues in the order given; without any, it is the whole `ready-for-agent` queue.
 - **Anything else**, such as a described task, a bug report, or a spec pasted in: refuse. Do not start any work, not even exploring the repo. Reply that `/work` only runs GitHub issues and that the work needs one first: `/mattpocock-skills:to-tickets` to create it (from a plan, a conversation, or a `/to-spec` issue), or `/mattpocock-skills:triage` for a bug report. Then stop.
 
 ## Caveman gate
@@ -32,9 +33,20 @@ Report one line per issue event. Shell variables and the working directory do no
 
 ## Run state
 
-A long run gets compacted, and a summary can drop the exact IDs and counts the run depends on. Keep them in a file instead: `<worktree-root>/_logs/<skill>-run.md`, where `<skill>` is `work` or `parallel-work`; one run of each skill per repo at a time. Overwrite it at the end of preflight with the run's settings (worker effort, slots, test baseline), then keep one line per issue: number, branch, worktree, route, worker agent id, reviewer agent id, fix round spent or not, strikes, attempt (`first`, `opus`, `retry`), PR number, and status. Update the line after every issue event, before reporting it.
+A long run gets compacted, and a summary can drop the exact IDs and counts the run depends on. Keep them in a file instead: `<worktree-root>/_logs/work-run.md`; one run per repo at a time. Overwrite it at the end of preflight with the run's settings (worker effort, slots, test baseline), then keep one line per issue: number, branch, worktree, route, worker agent id, reviewer agent id, fix round spent or not, strikes, attempt (`first`, `opus`, `retry`), PR number, and status. Update the line after every issue event, before reporting it.
 
-When your context starts from a compaction summary, re-read this file before the next step and trust it over the summary.
+When your context starts from a compaction summary, re-read the run-state file before the next step and trust it over the summary.
+
+## Session checks
+
+Before preflight, check the **session model**: it must be Opus or Fable (`/model opus`, the default, or `/model fable` to opt in). This file's `model` line lasts only for the current turn and a run spans many, and a Sonnet or Haiku router drifts on the run's rules. If it is Sonnet or Haiku, say so and stop.
+
+**With more than one slot, the run is unattended**, meant to go overnight:
+
+- **Auto mode** must be on, because every unlisted command (`git -C`, `gh api`, compound shell lines) would otherwise stop the run at a permission prompt. If it is off, say so and stop before preflight.
+- Nobody can answer mid-run, so a question like "Want me to...?" stalls every issue in flight. Every decision the run needs already has a rule here (skip, relabel, stop the issue, park, stop the batch): apply it and keep going.
+- Ending a turn while workers are in flight is correct and expected: their completions wake you. Before ending a turn for any other reason, check your last paragraph: if it is a plan, a next step, or a promise about work not yet done, do that work now. End for good only when the run is complete or a rule says to stop the batch.
+- Before reporting any issue event, check the claim against a tool result from this run, such as gate exit codes, a reviewer verdict, or a PR link. If something is unverified, say so.
 
 ## Batch mode
 
@@ -57,7 +69,7 @@ The label list must contain `needs-triage`, `ready-for-agent`, `ready-for-human`
 
 The `in-progress` list is other runs' claims and leftovers; touch none of them, report each in one line. With `ready-for-agent`: `claimed: #<n>`, live or orphaned, a human decides. With `ready-for-human`: run `gh pr list --state open --search "Closes #<n>" --json number`; no result means its PR was closed without merging: `abandoned PR: #<n>`.
 
-The last command is the queue, oldest first; work it in that order, sequentially, frontier only.
+The last command is the queue, oldest first, unless the request named issues. Pick from it as Filling slots says.
 
 Baseline the gates on `origin/main` before touching any issue, starting from CI:
 
@@ -70,6 +82,14 @@ When every run on that commit completed with `success`, each gate that a workflo
 
 - Lint, format, typecheck, or build red on `main`: stop the batch and report the gate with its first error lines. Every issue would inherit the failure.
 - Tests red on `main`: continue only if an open issue tracks every failing test. Those failures become the batch's test baseline: pass it to every worker and name it in every PR body. If the test runner cannot start at all, use a workaround only when the tracking issue documents one, apply it to every test run in the batch, and say so in each PR body. Otherwise stop.
+
+### Filling slots
+
+Fill the slots from the queue in order, running step 1 (Brief) on each issue as you pick it. A named issue must pass step 1 like any other, whether or not preflight's queue listed it; one that is not `ready-for-agent`, is claimed, untriaged, an unsplit spec, or blocked is skipped. A skipped issue takes no slot. An issue blocked by one in flight stays skipped: a blocker clears only when its issue closes, so naming a blocker and its dependent together runs only the blocker.
+
+At most one `ui` issue is in flight at a time, because its worker runs the `dev` gate and drives a browser, editor, or emulator, and two would compete for ports and that one window. When the next issue is `ui` and one is already in flight, pick the next non-`ui` issue and come back to it when the slot frees.
+
+When an issue leaves (PR opened, parked, stopped, or skipped), fill its slot with the next issue. An escalation or Recovery attempt keeps the issue's slot. Take in-flight issues in the order their workers finish, not queue order, and carry each through the report check, step 4, step 5, and step 6 or 7.
 
 ### 1. Brief
 
@@ -124,6 +144,8 @@ The first matching row wins.
 
 Delegate with: the issue number and full spec, the worktree's absolute path (all work happens there), constraints and the out-of-scope list, and the test baseline. For `ui` work, also name the screenshot folder `<worktree-root>/_screenshots/issue-<n>`. One issue = one worker invocation; do not split an issue across workers unless the brief itself defines independent units. When the request set a worker effort, pass it as `effort` on every worker delegation, escalations and Recovery included; `groundwork:code-reviewer` keeps its own.
 
+With more than one slot, create and set up the worktrees (step 2) for every picked issue first, then delegate to all of them in one message, so the workers run concurrently and none starts before its setup has finished. Add to every delegation: "Other workers are running in sibling worktrees at the same time. Never run the `test-shared` gate: it uses a resource the orchestrator alone may use."
+
 The worker's report ends one of three ways:
 
 - **Committed.** `git -C <worktree> status --porcelain` prints nothing and `git -C <worktree> log origin/main..HEAD --oneline` lists at least one commit. Go to step 4.
@@ -132,7 +154,9 @@ The worker's report ends one of three ways:
 
 ### 4. Gates
 
-Re-run the `AGENTS.md` gates yourself inside the worktree: `lint`, `format`, `typecheck`, then the test gate narrowed to **related tests**, the same scope the workers use (`test-related` with `<files>` replaced by `git -C <worktree> diff --name-only --diff-filter=d origin/main...HEAD`, or `test` when `test-related` is `none`), then `build`. Skip any gate whose command is `none`. When that diff touches a `test-shared` trigger path, also run `test-shared`. Workers skip the build gate, so your build run is its only one.
+Re-run the `AGENTS.md` gates yourself inside the worktree: `lint`, `format`, `typecheck`, then the test gate narrowed to **related tests**, the same scope the workers use (`test-related` with `<files>` replaced by `git -C <worktree> diff --name-only --diff-filter=d origin/main...HEAD`, or `test` when `test-related` is `none`), then `build`. Skip any gate whose command is `none`. When that diff touches a `test-shared` trigger path, also run `test-shared`. Workers skip the build gate, so your build run is its only one. With more than one slot, workers also skip `test-shared`, so your run is its only one too.
+
+Run one issue's gates at a time, never two issues' gate commands in parallel: they compete for CPU, and `test-shared` uses one shared resource.
 
 Run each gate with the Bash tool as one command that enters the worktree and sends all output to a log outside it: `cd <worktree> && <gate command> > <worktree-root>/_logs/issue-<n>-<gate>.log 2>&1`. The exit code the tool reports is the gate's verdict; read a log's tail only when its gate fails. Not PowerShell `*>`: redirected stderr fails `$?` even on success, and `$LASTEXITCODE` does not survive to the next call. Worker claims are not evidence. A gate passes when it exits 0; the test gate also passes when every failure is in the batch baseline.
 
@@ -164,13 +188,13 @@ git -C <worktree> push -u origin <branch>
 gh pr create --head <branch> --title "<issue title>" --body-file <worktree-root>/_logs/issue-<n>-pr.md
 ```
 
-PR body: `Closes #<n>`, the worker's summary, gate results with any baseline failures named and the test gate marked as related tests only, reviewer notes if any, and screenshot paths for UI work (`gh` cannot attach images, so the human drags them in). If another open PR from this run (their numbers are in run state) touches the same files, name it and the merge order, older issue first.
+PR body: `Closes #<n>`, the worker's summary, gate results with any baseline failures named and the test gate marked as related tests only, reviewer notes if any, and screenshot paths for UI work (`gh` cannot attach images, so the human drags them in). Before opening it, compare its changed files (`git -C <worktree> diff --name-only origin/main...HEAD`) with every other open PR from this run (`gh pr view <n> --json files`, numbers from run state); when they overlap, name the other PR and the merge order, older issue first.
 
 Record the PR number in run state and comment the PR link on the issue. Swap its state so later batches skip it while the PR awaits merge: `gh issue edit <n> --add-label ready-for-human --remove-label ready-for-agent`. Keep `in-progress`: the claim stands until the PR merges and `Closes #<n>` closes the issue. Never merge, never enable auto-merge, never force-push. Then remove the worktree and `git branch -D` every local `issue/<n>-*` branch, the failed attempts included; the one that matters is on origin now. Next issue.
 
 ### End of batch
 
-One summary table: issue, route (`sonnet → opus` when escalated), result (PR link / parked / stopped / skipped), gate status. Then any worktrees left behind. Nothing else.
+Stop picking when the queue is empty and finish every issue in flight. Then one summary table: issue, route (`sonnet → opus` when escalated), result (PR link / parked / stopped / skipped), gate status. Then any worktrees left behind. Nothing else.
 
 ## Recovery
 
