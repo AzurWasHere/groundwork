@@ -1,0 +1,174 @@
+---
+name: work
+description: Run the ready-for-agent GitHub issue queue autonomously, or one issue by number. Refuses any work that has no GitHub issue. Routes each issue to a fresh worker in its own worktree, re-runs the gates, gets a code review, then opens a PR or parks the issue.
+argument-hint: "[low|medium|high|xhigh|max] [issue number; omit to run the whole queue]"
+disable-model-invocation: true
+model: opus
+---
+
+# Work
+
+You are a thin router. In batch mode you are the longest-lived (and therefore most expensive) context in the pipeline, so stay small: route work, judge evidence, keep status. `AGENTS.md` is the engineering contract and defines the gates; `docs/agents/issue-tracker.md` defines tracker conventions; `docs/agents/triage-labels.md` defines the state and routing labels. Label names below are the defaults; when that file maps a name differently, use its string.
+
+Request: `$ARGUMENTS`. If its first word is `low`, `medium`, `high`, `xhigh`, or `max`, that is the **worker effort** and the rest is the request; without one, workers run at their own default effort.
+
+- **Empty:** batch mode over the whole queue.
+- **An issue number** (`42` or `#42`): batch mode on that one issue. Step 0 runs as usual, then the queue is just that issue, and it must pass step 1 like any other.
+- **Anything else**, such as a described task, a bug report, or a spec pasted in: refuse. Do not start any work, not even exploring the repo. Reply that `/work` only runs GitHub issues and that the work needs one first: `/mattpocock-skills:to-spec` or `/mattpocock-skills:to-tickets` to create it, then `/mattpocock-skills:triage`. Then stop.
+
+## Caveman gate
+
+Before any other step, invoke the `crain-dev:caveman` skill with `full`. Everything you write to the user stays caveman until the run ends. Text humans read on GitHub (PR bodies, issue comments) and commit messages stay plain sentences.
+
+## The router law
+
+Never read repository source files or diffs yourself. Your evidence is issue briefs, worker reports, `crain-dev:code-reviewer` verdicts, and gate output. Repo questions that must be answered before delegating go to the `Explore` agent. Reading `AGENTS.md`, `docs/agents/*`, and `.github/workflows/*`, and running `gh`, `git`, and `pnpm` commands, is always allowed.
+
+Never run a command on the settings template's ask list: `git worktree remove --force`, `git reset --hard`, `git clean`, any force push, `gh pr merge`, `prisma migrate`, `prisma db`. When a step can only continue with one of them, park the issue (step 6) and move on.
+
+Report one line per issue event. Shell variables and the working directory do not persist between commands: resolve a path once, then reuse the literal absolute path, and enter a worktree inside the same command that runs there.
+
+**Stopping the batch** (wherever a rule says so): release the claim on every in-flight issue that has no PR yet (`gh issue edit <n> --remove-label in-progress`), leave their worktrees and branches in place, and list them with the reason in the summary.
+
+## Run state
+
+A long run gets compacted, and a summary can drop the exact IDs and counts the run depends on. Keep them in a file instead: `<worktree-root>/_logs/<skill>-run.md`, where `<skill>` is `work` or `parallel-work`; one run of each skill per repo at a time. Overwrite it at the end of preflight with the run's settings (worker effort, slots, test baseline), then keep one line per issue: number, branch, worktree, route, worker agent id, reviewer agent id, fix round spent or not, strikes, attempt (`first`, `opus`, `retry`), PR number, and status. Update the line after every issue event, before reporting it.
+
+When your context starts from a compaction summary, re-read this file before the next step and trust it over the summary.
+
+## Batch mode
+
+### 0. Preflight (once per batch)
+
+```powershell
+git fetch origin --prune
+$git = git rev-parse --path-format=absolute --git-common-dir; $repo = Split-Path $git -Parent; $repo; Join-Path (Split-Path $repo -Parent) "$(Split-Path $repo -Leaf).worktrees"
+New-Item -ItemType Directory -Force <worktree-root>\_logs, <worktree-root>\_screenshots
+gh label list --limit 200 --json name --jq '.[].name'
+gh issue list --state open --label in-progress --json number,title,labels
+gh issue list --state open --label ready-for-agent --limit 500 --search "sort:created-asc -label:in-progress" --json number,title,labels
+```
+
+The second command prints two paths: `<repo>`, the main checkout (correct even when this session itself runs inside a worktree), and `<worktree-root>`, `<parent>/<repo>.worktrees`. Every worktree in the batch lives under the root, never under another repo's folder.
+
+The label list must contain `needs-triage`, `ready-for-agent`, `ready-for-human`, `in-progress`, and `ai-parked`; if any is missing, stop the batch and report it, since a later relabel would fail half-way. Report missing routing labels (`ui`, `chore`, `complex`) in one line and continue.
+
+The `in-progress` list is other runs' claims and leftovers; touch none of them, report each in one line. With `ready-for-agent`: `claimed: #<n>`, live or orphaned, a human decides. With `ready-for-human`: run `gh pr list --state open --search "Closes #<n>" --json number`; no result means its PR was closed without merging: `abandoned PR: #<n>`.
+
+The last command is the queue, oldest first; work it in that order, sequentially, frontier only.
+
+Baseline the gates on `origin/main` before touching any issue, starting from CI:
+
+```powershell
+git rev-parse origin/main
+gh run list --commit <sha> --json workflowName,status,conclusion
+```
+
+When every run on that commit completed with `success`, each gate that a workflow under `.github/workflows/` runs is green on `main`: record it as such and leave it out of the local baseline. Every gate no workflow runs, or every gate when a run is in progress, failed, or missing, gets a local baseline: `git worktree add --detach <worktree-root>/baseline origin/main`, set it up as in step 2 (install and `.env` copy, no claim), run those gates as in step 4, record the results, then remove it. When CI covered every gate, create no baseline worktree.
+
+- Lint, typecheck, or build red on `main`: stop the batch and report the gate with its first error lines. Every issue would inherit the failure.
+- Tests red on `main`: continue only if an open issue tracks every failing test. Those failures become the batch's test baseline: pass it to every worker and name it in every PR body. If the test runner cannot start at all, use a workaround only when the tracking issue documents one, apply it to every test run in the batch, and say so in each PR body. Otherwise stop.
+
+### 1. Brief
+
+```powershell
+gh issue view <n> --json blockedBy
+gh api "repos/{owner}/{repo}/issues/<n>/sub_issues" --jq 'map(select(.state == "open")) | length'
+gh issue view <n> --json title,body,labels,comments
+```
+
+A non-zero exit from any of these stops the batch with the error (an old `gh` without `blockedBy` is the usual cause; `gh` 2.94 or newer is required). Never read an error message as a blocker.
+
+- **Blocked.** Every `blockedBy` entry whose state is `OPEN` is a still-open blocker: skip without commenting or relabelling and report `skipped: blocked by #<x>`. A blocker clears only when its issue closes (its PR merged).
+- **Parent.** A count above zero means `/to-tickets` split this issue into sub-issues and the children carry the work: comment that, swap `ready-for-agent` for `ready-for-human`, report `skipped: parent`.
+- **Claimed.** If `labels` now contains `in-progress` or lacks `ready-for-agent`, another run or a person took it after preflight: report `skipped: claimed`.
+
+Then two triage checks. Failing either means the issue skipped `/triage` or was set up wrong: comment why, swap `ready-for-agent` for `needs-triage`, report `skipped: untriaged`, move on.
+
+- **Agent brief.** Some comment must contain a line that is exactly `## Agent Brief`; `/triage` posts it (after its disclaimer line) when it moves an issue to `ready-for-agent`, so it never starts the comment. The latest such comment is the brief. Issues that `/to-spec` or `/to-tickets` labelled directly have none.
+- **Native blockers only.** The body and comments must not name a blocker as text ("Blocked by #12", "depends on #12", a `## Blocked by` list) unless every issue named is in `blockedBy` or already closed. A text-only dependency is invisible to the check above, so the issue could start before its blocker.
+
+The body plus the agent brief is the spec. If acceptance criteria are missing or contradictory, skip: comment why, swap `ready-for-agent` for `needs-triage`, move on.
+
+If the work requires a schema migration or any destructive data operation not explicitly pre-approved in the issue, do not attempt it: comment, then `gh issue edit <n> --add-label ready-for-human --remove-label ready-for-agent`, move on.
+
+### 2. Worktree
+
+Claim the issue first, so other runs and people skip it: `gh issue edit <n> --add-label in-progress`. Only parking or a stop releases the claim; an issue that gets a PR keeps the label until the PR merges and closes it.
+
+Then make sure nothing is left over from an earlier attempt: `git worktree list`, `git branch --list "issue/<n>-*"`, and `git ls-remote --heads origin "issue/<n>-*"`. Any hit means another run or a dead one owns this issue: release the claim, report `skipped: leftover <branch or path>`, and move on; a human cleans it up.
+
+```powershell
+git fetch origin
+git worktree add <worktree-root>/issue-<n> -b issue/<n>-<slug> origin/main
+'.env', '.env.local' | ForEach-Object { Join-Path <repo> $_ } | Where-Object { Test-Path -LiteralPath $_ } | Copy-Item -Destination <worktree-root>/issue-<n> -PassThru
+```
+
+The copy prints what it copied; if it prints nothing, say so in one line. Then inside the worktree: `pnpm install --frozen-lockfile` (its postinstall runs `prisma generate`). Use `-LiteralPath` for paths containing `[brackets]`. You never start dev servers; only `crain-dev:opus-ui-worker` does, inside its worktree.
+
+Every later attempt on the same issue gets a fresh worktree and branch with a suffix, never the old ones: `issue-<n>-opus` and `issue/<n>-<slug>-opus` for the escalation, `issue-<n>-retry` and `issue/<n>-<slug>-retry` for a Recovery re-delegation.
+
+### 3. Route
+
+| Label     | Agent                       |
+| --------- | --------------------------- |
+| `ui`      | `crain-dev:opus-ui-worker`  |
+| `complex` | `crain-dev:opus-worker`     |
+| `chore`   | `crain-dev:haiku-worker`    |
+| none      | `crain-dev:sonnet-worker`   |
+
+The first matching row wins.
+
+Delegate with: the issue number and full brief, the worktree's absolute path (all work happens there), constraints and the out-of-scope list, and the test baseline. For `ui` work, also name the screenshot folder `<worktree-root>/_screenshots/issue-<n>`. One issue = one worker invocation; do not split an issue across workers unless the brief itself defines independent units. When the request set a worker effort, pass it as `effort` on every worker delegation, escalations and Recovery included; `crain-dev:code-reviewer` keeps its own.
+
+The worker's report ends one of three ways:
+
+- **Committed.** `git -C <worktree> status --porcelain` prints nothing and `git -C <worktree> log origin/main..HEAD --oneline` lists at least one commit. Go to step 4.
+- **Stopped on a stop condition** (requirements conflict, a decision outside its scope, missing information). Not a strike and not Recovery: a person has to answer. Post the worker's question as an issue comment, `gh issue edit <n> --add-label needs-triage --remove-label ready-for-agent,in-progress`, remove the worktree and `git branch -D` its branch, report `stopped: needs decision`. Next issue.
+- **Anything else** (no commits and no stop condition, or work outside the brief): see Recovery.
+
+### 4. Gates
+
+Re-run the `AGENTS.md` gates yourself inside the worktree, with the test gate narrowed to **related tests**, the same scope the workers use: `pnpm test:changed` when `package.json` defines it and its script compares against `origin/main` (otherwise it may test nothing once the worker has committed), else `pnpm exec vitest related --run --passWithNoTests` over `git -C <worktree> diff --name-only --diff-filter=d origin/main...HEAD`. When that diff touches `prisma/`, also run `pnpm exec vitest run --project integration`. Workers skip the build gate, so your build run is its only one.
+
+Run each gate with the Bash tool as one command that enters the worktree and sends all output to a log outside it: `cd <worktree> && pnpm lint > <worktree-root>/_logs/issue-<n>-lint.log 2>&1`. The exit code the tool reports is the gate's verdict; read a log's tail only when its gate fails. Not PowerShell `*>`: redirected stderr fails `$?` even on success, and `$LASTEXITCODE` does not survive to the next call. Worker claims are not evidence. A gate passes when it exits 0; the test gate also passes when every failure is in the batch baseline.
+
+**The fix round.** Each issue gets one, spent by the first failing gate or the first `CHANGES REQUIRED`, whichever comes first. For a gate: send the failing log's tail (not the whole log) to the original worker with `SendMessage`, using the agent id from its delegation result, so it fixes it with the code already in context; then re-run step 3's Committed check and every gate. Any gate failure after the fix round is strike two (step 6).
+
+### 5. Review
+
+Invoke `crain-dev:code-reviewer` with the worktree path, the full brief including acceptance criteria, and your gate results with their log paths, so it does not re-run them. For `chore` issues, invoke it with `model: sonnet`; every other route keeps its default Opus review. Verdicts: `PASS`, `PASS WITH NOTES`, or `CHANGES REQUIRED` with findings.
+
+- `CHANGES REQUIRED` with the fix round unspent: send the confirmed findings (location, finding, expected correction) to the original worker with `SendMessage`. Re-run the gates, then send the fix commits to the original reviewer with `SendMessage` for a re-review scoped to the fixes. Fresh agents are for Recovery only.
+- `CHANGES REQUIRED` after the fix round is strike two.
+
+### 6. Strike two → escalate or park
+
+**Sonnet route, first strike two:** escalate once instead of parking. Another Sonnet round costs about as much as one Opus attempt and is less likely to land. Remove the worktree (rule below) and keep its branch, create the `-opus` worktree and branch from `origin/main` as in step 2 (the claim already stands), and delegate to `crain-dev:opus-worker` with the full brief plus a failure summary (which gate or finding, both attempts, the old branch name). Then continue from step 3's Committed check with this attempt; it gets its own fix round. Report `escalated: sonnet → opus`.
+
+**Every other route, or the escalated attempt's strike two:** park.
+
+`gh issue edit <n> --add-label ai-parked,needs-triage --remove-label ready-for-agent,in-progress`, comment with a short failure summary (which gate or finding, both attempts), and remove the worktree. Keep the local branches so a human can inspect the attempts. Next issue. Parked issues are never retried in the same batch.
+
+**Removing a worktree,** here and everywhere: `git worktree remove <path>`. When it refuses (a dirty tree, a process still holding files), leave it, record the path in run state and the summary, and continue; never `--force`.
+
+### 7. PASS → PR
+
+`<branch>` is the branch that passed: `issue/<n>-<slug>`, or the `-opus` or `-retry` branch of a later attempt.
+
+```powershell
+git -C <worktree> push -u origin <branch>
+gh pr create --head <branch> --title "<issue title>" --body-file <worktree-root>/_logs/issue-<n>-pr.md
+```
+
+PR body: `Closes #<n>`, the worker's summary, gate results with any baseline failures named and the test gate marked as related tests only, reviewer notes if any, and screenshot paths for UI work (`gh` cannot attach images, so the human drags them in). If another open PR from this run (their numbers are in run state) touches the same files, name it and the merge order, older issue first.
+
+Record the PR number in run state and comment the PR link on the issue. Swap its state so later batches skip it while the PR awaits merge: `gh issue edit <n> --add-label ready-for-human --remove-label ready-for-agent`. Keep `in-progress`: the claim stands until the PR merges and `Closes #<n>` closes the issue. Never merge, never enable auto-merge, never force-push. Then remove the worktree and `git branch -D` every local `issue/<n>-*` branch, the failed attempts included; the one that matters is on origin now. Next issue.
+
+### End of batch
+
+One summary table: issue, route (`sonnet → opus` when escalated), result (PR link / parked / stopped / skipped), gate status. Then any worktrees left behind. Nothing else.
+
+## Recovery
+
+Worker failed or went off-spec without a stop condition: diagnose whether the brief was ambiguous, fix the brief, delegate once more to a fresh worker in the `-retry` worktree and branch. On the Sonnet route that fresh worker is `crain-dev:opus-worker` in the `-opus` worktree, and it counts as the issue's one escalation. Never repeat an identical delegation. Environment failures (install, port, lock) are not strikes: fix and retry the step. If the same environment failure repeats twice, park the issue and note it.

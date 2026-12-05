@@ -1,0 +1,9 @@
+{
+  "name": "crain-dev",
+  "version": "2.1.0",
+  "description": "Issue pipeline (/work, or /parallel-work for several issues at once), its worker and reviewer agents, a Figma-to-site designer, and general helper skills (agent-browser, caveman, find-skills).",
+  "author": {
+    "name": "Crain Walnut Shelling"
+  },
+  "repository": "https://github.com/Crain-Walnut-Shelling/claude-plugins"
+}

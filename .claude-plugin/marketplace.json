@@ -1,0 +1,68 @@
+{
+  "name": "crain-plugins",
+  "owner": {
+    "name": "Crain Walnut Shelling"
+  },
+  "metadata": {
+    "description": "Claude Code plugins for Crain Walnut Shelling repositories."
+  },
+  "plugins": [
+    {
+      "name": "crain-dev",
+      "source": "./plugins/crain-dev",
+      "description": "Issue pipeline (/work, or /parallel-work for several issues at once), its worker and reviewer agents, a Figma-to-site designer, and general helper skills (agent-browser, caveman, find-skills)."
+    },
+    {
+      "name": "mattpocock-skills",
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills"
+      },
+      "description": "Matt Pocock's engineering skills (grilling, spec/ticket flows, TDD, code review, domain modelling and more), tracked from upstream."
+    },
+    {
+      "name": "ponytail",
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      },
+      "description": "Lazy senior dev mode: the smallest change that fully solves the task, plus review and audit skills. Tracked from upstream."
+    },
+    {
+      "name": "static-analysis",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/static-analysis"
+      },
+      "description": "Trail of Bits: Semgrep and CodeQL security scans over the whole codebase, plus SARIF parsing. Needs the semgrep and codeql CLIs."
+    },
+    {
+      "name": "insecure-defaults",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/insecure-defaults"
+      },
+      "description": "Trail of Bits: finds hardcoded credentials, fallback secrets, weak auth defaults, and fail-open security across the codebase."
+    },
+    {
+      "name": "supply-chain-risk-auditor",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/supply-chain-risk-auditor"
+      },
+      "description": "Trail of Bits: audits the full dependency tree for advisories, abandoned upstreams, publisher concentration, and install scripts."
+    },
+    {
+      "name": "audit-context-building",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/audit-context-building"
+      },
+      "description": "Trail of Bits: maps a codebase function by function before a security audit, so later bug hunting starts from real context."
+    }
+  ]
+}
