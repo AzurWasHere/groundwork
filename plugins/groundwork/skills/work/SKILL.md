@@ -140,7 +140,7 @@ Run each gate with the Bash tool as one command that enters the worktree and sen
 
 ### 5. Review
 
-Invoke `groundwork:code-reviewer` with the worktree path, the full spec including acceptance criteria, and your gate results with their log paths, so it does not re-run them. For `chore` issues, invoke it with `model: sonnet`; every other route keeps its default Opus review. Verdicts: `PASS`, `PASS WITH NOTES`, or `CHANGES REQUIRED` with findings.
+Invoke `groundwork:code-reviewer` with the worktree path, the full spec including acceptance criteria, and your gate results with their log paths, so it does not re-run them. For `chore` issues, invoke it with `model: sonnet` and start the delegation with `Chore review`, which narrows it to completeness, scope, and removals; every other route keeps its default Opus review. A `CHANGES REQUIRED` with a `REROUTE:` finding means the chore needed judgment: skip the fix round and remove the `chore` label (`gh issue edit <n> --remove-label chore`), then treat it as Recovery, with `groundwork:sonnet-worker` as the fresh worker, the finding added to the brief, and the full review afterwards. Verdicts: `PASS`, `PASS WITH NOTES`, or `CHANGES REQUIRED` with findings.
 
 - `CHANGES REQUIRED` with the fix round unspent: send the confirmed findings (location, finding, expected correction) to the original worker with `SendMessage`. Re-run the gates, then send the fix commits to the original reviewer with `SendMessage` for a re-review scoped to the fixes. Fresh agents are for Recovery only.
 - `CHANGES REQUIRED` after the fix round is strike two.

@@ -17,6 +17,15 @@ Your job is to find real defects and meaningful risks, not to rewrite code for s
 
 Check every acceptance criterion in the brief against the diff: met, not met, or cannot tell, each with its evidence (the code path, or the test that proves it). An unmet criterion is a `high` finding. Behavior the brief did not ask for is a scope finding.
 
+## Chore review
+
+When the delegation says `Chore review`, the diff is one mechanical pattern applied by the Haiku worker. Gates already passed, so skip the review order and every section after it up to Findings standard. Check only these, after the acceptance criteria:
+
+1. **Completeness.** Search the whole worktree for sites the pattern should have reached and did not, including references gates cannot see: names built or looked up as strings (instance names, event or remote names, attribute and config keys, message keys, `require` or import paths in strings), docs, and tests. Each missed site is a `high` finding.
+2. **Scope.** Nothing changed beyond the pattern the brief names: no reformatting, no extra edits, no new files it did not ask for.
+3. **Removals.** Every deleted symbol, file, or key is unreachable, including dynamically (lookup by string, reflection, registration by name). A removal still reached is a `critical` finding.
+4. **Judgment.** If doing the chore correctly needed a decision the brief did not make (an API change, a behavior choice, an ambiguous pattern), say so in a finding that starts with `REROUTE:`, and return `CHANGES REQUIRED`.
+
 ## Review order
 
 1. Correctness
