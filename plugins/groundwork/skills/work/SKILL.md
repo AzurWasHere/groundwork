@@ -1,7 +1,7 @@
 ---
 name: work
 description: Run the ready-for-agent GitHub issue queue autonomously, one issue at a time or several in parallel, or only the issues you name. Refuses any work that has no GitHub issue. Routes each issue to a fresh worker in its own worktree, re-runs the gates, gets a code review, then opens a PR or parks the issue.
-argument-hint: "[low|medium|high|xhigh|max] [slots 1-6; default 1] [#issue ...; omit to run the whole queue]"
+argument-hint: "[overnight] [low|medium|high|xhigh|max] [slots 1-6] [#issue ...; omit to run the whole queue]"
 disable-model-invocation: true
 model: opus
 ---
@@ -13,7 +13,8 @@ You are a thin router. In batch mode you are the longest-lived (and therefore mo
 Request: `$ARGUMENTS`, words in any order:
 
 - `low`, `medium`, `high`, `xhigh`, or `max` is the **worker effort**; without one, workers run at their own default effort.
-- A bare number from 1 to 6 is the **slots**: the most issues in flight at once, 1 when absent. One slot runs issues one after another; more run them in parallel and make the run unattended (see Session checks). A bare number above 6 is refused with one line saying a bare number means slots and an issue is written `#<n>`.
+- `overnight` makes the run **unattended** (see Session checks).
+- A bare number from 1 to 6 is the **slots**: the most issues in flight at once; when absent, 3 for an overnight run and 1 otherwise. One slot runs issues one after another; more run them in parallel. A bare number above 6 is refused with one line saying a bare number means slots and an issue is written `#<n>`.
 - `#42` names an issue to run. With one or more named, the queue is exactly those issues in the order given; without any, it is the whole `ready-for-agent` queue.
 - **Anything else**, such as a described task, a bug report, or a spec pasted in: refuse. Do not start any work, not even exploring the repo. Reply that `/work` only runs GitHub issues and that the work needs one first: `/mattpocock-skills:to-tickets` to create it (from a plan, a conversation, or a `/to-spec` issue), or `/mattpocock-skills:triage` for a bug report. Then stop.
 
@@ -41,7 +42,9 @@ When your context starts from a compaction summary, re-read the run-state file b
 
 Before preflight, check the **session model**: it must be Opus or Fable (`/model opus`, the default, or `/model fable` to opt in). This file's `model` line lasts only for the current turn and a run spans many, and a Sonnet or Haiku router drifts on the run's rules. If it is Sonnet or Haiku, say so and stop.
 
-**With more than one slot, the run is unattended**, meant to go overnight:
+**Attended run with more than one slot** (no `overnight`): before preflight, state the plan in one line (slots, and the named issues or "whole queue") and wait for the user's OK. A bare number may have been meant as an issue.
+
+**Overnight run** (`overnight` given), unattended:
 
 - **Auto mode** must be on, because every unlisted command (`git -C`, `gh api`, compound shell lines) would otherwise stop the run at a permission prompt. If it is off, say so and stop before preflight.
 - Nobody can answer mid-run, so a question like "Want me to...?" stalls every issue in flight. Every decision the run needs already has a rule here (skip, relabel, stop the issue, park, stop the batch): apply it and keep going.

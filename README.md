@@ -56,7 +56,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 | Component         | Kind  | Purpose                                                                                                 |
 | ----------------- | ----- | ------------------------------------------------------------------------------------------------------- |
 | `init`            | skill | Sets a repo up for its platform: gates, visual verification, conventions, review checklist, settings, labels. |
-| `work`            | skill | Runs the `ready-for-agent` queue, or the `#<n>` you name: worktree per issue, routed worker, gates, review, PR or park. `[slots 1-6]` runs several issues in parallel, unattended. |
+| `work`            | skill | Runs the `ready-for-agent` queue, or the `#<n>` you name: worktree per issue, routed worker, gates, review, PR or park. `[slots 1-6]` runs several in parallel; `overnight` runs unattended (3 slots by default). |
 | `code-reviewer`   | agent | Read-only review of a finished diff; returns PASS, PASS WITH NOTES, or CHANGES REQUIRED.                |
 | `sonnet-worker`   | agent | Default implementation worker.                                                                          |
 | `opus-worker`     | agent | `complex` work, and the escalation when a Sonnet attempt fails.                                         |
@@ -74,14 +74,14 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 - **`gh` 2.94 or newer**, logged in, on every machine that runs `/work`. Native blockers, sub-issues and `--json blockedBy` arrived in 2.94.
 - **`node`** on `PATH`, for the `native-blockers` hook.
 - The tracker docs from `/mattpocock-skills:setup-matt-pocock-skills` (`docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`). `/groundwork:init` runs or asks for it.
-- **Overnight runs** need the session in auto mode and on Opus or Fable: `/model opus` (or `/model fable` to opt in), then `/groundwork:work 3` (or another slot count from 2 to 6). Every run stops on a Sonnet or Haiku session; runs with more than one slot also stop when auto mode is off.
+- **Overnight runs** need the session in auto mode and on Opus or Fable: `/model opus` (or `/model fable` to opt in), then `/groundwork:work overnight` (3 slots; add a number from 1 to 6 to change it). Every run stops on a Sonnet or Haiku session; an overnight run also stops when auto mode is off. An attended run with more than one slot states its plan and waits for your OK first.
 
 ### From idea to PR
 
 1. `/mattpocock-skills:grill-me` to pressure-test the idea.
 2. Optionally `/mattpocock-skills:to-spec` to record it as one spec issue. `/work` never runs a spec itself; it marks an unsplit one `ready-for-human` and asks for step 3.
 3. `/mattpocock-skills:to-tickets` (on the conversation, or on the spec issue: `/to-tickets #<n>`) to split it into issues joined by native blockers. It labels them `ready-for-agent` and, following `docs/agents/triage-labels.md`, gives each its routing label (`ui`, `chore`, `complex`, or none). No `/triage` pass is needed. A split spec keeps `ready-for-agent`; `/work` marks such a parent `ready-for-human` when it meets one.
-4. `/groundwork:work` for one issue or a short queue in the daytime, one at a time; `/groundwork:work 3` overnight to run up to three issues that do not block each other at once. Name issues (e.g. `/groundwork:work #42 #57`) to run only those. A blocked issue waits until its blocker's PR merges, so a chain of N dependent issues takes N runs with a human merge between each.
+4. `/groundwork:work` for one issue or a short queue in the daytime, one at a time; `/groundwork:work overnight` to run up to three issues that do not block each other at once, unattended. Name issues (e.g. `/groundwork:work #42 #57`) to run only those. A blocked issue waits until its blocker's PR merges, so a chain of N dependent issues takes N runs with a human merge between each.
 
 Issues that did not come from `/to-tickets` (bug reports, playtester reports, anything someone else filed) go through `/mattpocock-skills:triage` instead: it checks the request is not already built, reproduces bugs, writes an agent brief, and sets `ready-for-agent` with a routing label. `/work` treats the body plus that brief as the spec.
 
