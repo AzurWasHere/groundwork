@@ -1,4 +1,4 @@
-// Run: node --test plugins/crain-dev/hooks/native-blockers.test.js
+// Run: node --test plugins/groundwork/hooks/native-blockers.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

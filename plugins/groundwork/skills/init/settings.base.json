@@ -2,44 +2,6 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash(pnpm install --frozen-lockfile *)",
-      "PowerShell(pnpm install --frozen-lockfile *)",
-      "Bash(pnpm lint *)",
-      "PowerShell(pnpm lint *)",
-      "Bash(pnpm typecheck *)",
-      "PowerShell(pnpm typecheck *)",
-      "Bash(pnpm test *)",
-      "PowerShell(pnpm test *)",
-      "Bash(pnpm test:changed *)",
-      "PowerShell(pnpm test:changed *)",
-      "Bash(pnpm test:unit *)",
-      "PowerShell(pnpm test:unit *)",
-      "Bash(pnpm format:nowrite *)",
-      "PowerShell(pnpm format:nowrite *)",
-      "Bash(pnpm docker:up *)",
-      "PowerShell(pnpm docker:up *)",
-      "Bash(pnpm dev *)",
-      "PowerShell(pnpm dev *)",
-      "Bash(pnpm exec vitest run *)",
-      "PowerShell(pnpm exec vitest run *)",
-      "Bash(pnpm exec vitest related *)",
-      "PowerShell(pnpm exec vitest related *)",
-      "Bash(pnpm exec eslint *)",
-      "PowerShell(pnpm exec eslint *)",
-      "Bash(pnpm exec prettier *)",
-      "PowerShell(pnpm exec prettier *)",
-      "Bash(pnpm exec lingua check *)",
-      "PowerShell(pnpm exec lingua check *)",
-      "Bash(pnpm exec prisma generate *)",
-      "PowerShell(pnpm exec prisma generate *)",
-      "Bash(pnpm exec prisma format *)",
-      "PowerShell(pnpm exec prisma format *)",
-      "Bash(pnpm exec prisma validate *)",
-      "PowerShell(pnpm exec prisma validate *)",
-      "Bash(pnpm exec next build *)",
-      "PowerShell(pnpm exec next build *)",
-      "Bash(pnpm exec next dev *)",
-      "PowerShell(pnpm exec next dev *)",
       "Bash(git fetch *)",
       "PowerShell(git fetch *)",
       "Bash(git status *)",
@@ -97,11 +59,7 @@
       "Bash(gh run list *)",
       "PowerShell(gh run list *)",
       "Bash(gh run view *)",
-      "PowerShell(gh run view *)",
-      "Bash(agent-browser *)",
-      "PowerShell(agent-browser *)",
-      "Bash(npx agent-browser *)",
-      "PowerShell(npx agent-browser *)"
+      "PowerShell(gh run view *)"
     ],
     "ask": [
       "Bash(git push *--force*)",
@@ -131,31 +89,27 @@
       "Bash(gh pr merge *)",
       "PowerShell(gh pr merge *)",
       "Bash(gh repo delete *)",
-      "PowerShell(gh repo delete *)",
-      "Bash(pnpm exec prisma migrate *)",
-      "PowerShell(pnpm exec prisma migrate *)",
-      "Bash(pnpm exec prisma db *)",
-      "PowerShell(pnpm exec prisma db *)"
+      "PowerShell(gh repo delete *)"
     ],
     "additionalDirectories": [
       "../REPO_NAME.worktrees"
     ]
   },
   "extraKnownMarketplaces": {
-    "crain-plugins": {
+    "groundwork": {
       "source": {
         "source": "github",
-        "repo": "Crain-Walnut-Shelling/claude-plugins"
+        "repo": "AzurWasHere/groundwork"
       }
     }
   },
   "enabledPlugins": {
-    "crain-dev@crain-plugins": true,
-    "mattpocock-skills@crain-plugins": true,
-    "ponytail@crain-plugins": true,
-    "static-analysis@crain-plugins": true,
-    "insecure-defaults@crain-plugins": true,
-    "supply-chain-risk-auditor@crain-plugins": true,
-    "audit-context-building@crain-plugins": true
+    "groundwork@groundwork": true,
+    "mattpocock-skills@groundwork": true,
+    "ponytail@groundwork": true,
+    "static-analysis@groundwork": true,
+    "insecure-defaults@groundwork": true,
+    "supply-chain-risk-auditor@groundwork": true,
+    "audit-context-building@groundwork": true
   }
 }

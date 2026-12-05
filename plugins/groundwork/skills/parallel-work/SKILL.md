@@ -1,6 +1,6 @@
 ---
 name: parallel-work
-description: Run several ready-for-agent GitHub issues at once, either the whole queue or the issues you name. Same per-issue pipeline as /crain-dev:work (worktree, routed worker, gates, review, PR or park), with several issues in flight instead of one.
+description: Run several ready-for-agent GitHub issues at once, either the whole queue or the issues you name. Same per-issue pipeline as /groundwork:work (worktree, routed worker, gates, review, PR or park), with several issues in flight instead of one.
 argument-hint: "[low|medium|high|xhigh|max] [max issues in flight, 1-6; default 3] [#issue ...; omit to run the whole queue]"
 disable-model-invocation: true
 model: fable
@@ -26,17 +26,17 @@ Before reporting any issue event, check the claim against a tool result from thi
 
 Run step 0 (Preflight) once. Then fill the slots from the queue, oldest first, running step 1 (Brief) on each issue as you pick it. When the request names issues, the queue is exactly those issues in the order given, whether or not preflight's queue listed them; each must still pass step 1, so one that is not `ready-for-agent`, is claimed, untriaged, or blocked is skipped like any other. A skipped issue takes no slot. An issue blocked by an issue that is in flight stays skipped: a blocker clears only when its issue closes, so naming a blocker and its dependent together runs only the blocker.
 
-At most one `ui` issue is in flight at a time, because its worker runs a dev server and drives a browser, and two would compete for ports and the browser session. When the next issue is `ui` and one is already in flight, pick the next non-`ui` issue and come back to it when the slot frees.
+At most one `ui` issue is in flight at a time, because its worker runs the `dev` gate and drives a browser, editor, or emulator, and two would compete for ports and that one window. When the next issue is `ui` and one is already in flight, pick the next non-`ui` issue and come back to it when the slot frees.
 
 ## Delegating
 
-Create and install the worktrees (step 2) for every picked issue first, then delegate (step 3) to all of them in one message, so the workers run concurrently and none starts before its install has finished. Add to every delegation: "Other workers are running in sibling worktrees at the same time. Never run the integration test project: pass `--project <name>` for each non-integration project when you run related tests, because `vitest related` without `--project` runs every project, and the integration one shares a database the orchestrator alone may use." Take the project names from `AGENTS.md`; if it does not name them, tell the worker to read the vitest config and exclude the integration project.
+Create and install the worktrees (step 2) for every picked issue first, then delegate (step 3) to all of them in one message, so the workers run concurrently and none starts before its install has finished. Add to every delegation: "Other workers are running in sibling worktrees at the same time. Never run the `test-shared` gate: it uses a resource the orchestrator alone may use."
 
 ## As each worker reports
 
-Take issues in the order their workers finish, not queue order, and carry each through the report check, step 4 (Gates), step 5 (Review), and step 6 or step 7. When an issue leaves (PR opened, parked, stopped, or skipped), fill its slot with the next issue from the queue. An escalation to `crain-dev:opus-worker` keeps the issue's slot.
+Take issues in the order their workers finish, not queue order, and carry each through the report check, step 4 (Gates), step 5 (Review), and step 6 or step 7. When an issue leaves (PR opened, parked, stopped, or skipped), fill its slot with the next issue from the queue. An escalation to `groundwork:opus-worker` keeps the issue's slot.
 
-Run one issue's gates at a time, never two issues' gate commands in parallel: they compete for CPU, and the integration project shares one database. When an issue's diff touches `prisma/`, its integration run in step 4 is the only one, since the worker skipped it.
+Run one issue's gates at a time, never two issues' gate commands in parallel: they compete for CPU, and `test-shared` uses one shared resource. When an issue's diff touches a `test-shared` trigger path, its `test-shared` run in step 4 is the only one, since the worker skipped it.
 
 ## Overlapping changes
 

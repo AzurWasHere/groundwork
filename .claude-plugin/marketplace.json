@@ -1,16 +1,16 @@
 {
-  "name": "crain-plugins",
+  "name": "groundwork",
   "owner": {
-    "name": "Crain Walnut Shelling"
+    "name": "AzurWasHere"
   },
   "metadata": {
-    "description": "Claude Code plugins for Crain Walnut Shelling repositories."
+    "description": "Platform-agnostic Claude Code plugins: an issue-to-PR pipeline whose init sets each repo up for its platform."
   },
   "plugins": [
     {
-      "name": "crain-dev",
-      "source": "./plugins/crain-dev",
-      "description": "Issue pipeline (/work, or /parallel-work for several issues at once), its worker and reviewer agents, a Figma-to-site designer, and general helper skills (agent-browser, caveman, find-skills)."
+      "name": "groundwork",
+      "source": "./plugins/groundwork",
+      "description": "Platform-agnostic issue pipeline (/work, /parallel-work) with worker and reviewer agents, plus /init, which detects the repo's platform (web, Roblox, or anything else by interview) and writes its gates, conventions and permissions."
     },
     {
       "name": "mattpocock-skills",
