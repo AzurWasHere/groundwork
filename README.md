@@ -57,6 +57,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 | Component         | Kind  | Purpose                                                                                                 |
 | ----------------- | ----- | ------------------------------------------------------------------------------------------------------- |
 | `init`            | skill | Sets a repo up for its platform: gates, visual verification, conventions, review checklist, settings, labels. |
+| `one-shot`        | skill | `/groundwork:one-shot <what you want>`: one request to one PR in one run, in plain language.            |
 | `intake`          | skill | `/groundwork:intake <idea>`: grills you, then publishes a spec and/or tickets ready for `/work`.         |
 | `to-tickets`      | skill | Splits a plan, conversation or spec issue into routed, natively blocked tickets. Invoked by `intake`.   |
 | `to-spec`         | skill | Records a large feature as one spec issue before it is split. Invoked by `intake`.                      |
@@ -82,6 +83,10 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 - **`node`** on `PATH`, for the `native-blockers` hook.
 - The tracker docs from `/mattpocock-skills:setup-matt-pocock-skills` (`docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`). `/groundwork:init` runs or asks for it.
 - **Overnight runs** need the session in auto mode and on Opus or Fable: `/model opus` (or `/model fable` to opt in), then `/groundwork:work overnight` (3 slots; add a number from 1 to 6 to change it). `/work` sets no model itself, so the session model routes the whole run; every run stops on a Sonnet or Haiku session, and an overnight run also stops when auto mode is off. Overnight runs skip `ui` issues in repos whose visual verification needs a person (`Unattended: no`). An attended run with more than one slot states its plan and waits for your OK first.
+
+### The short way
+
+`/groundwork:one-shot <what you want>` is for when you want the result, not the process. It asks at most three quick questions, writes the plan as one issue, builds it slice by slice on one branch with the same workers, checks and reviews it, and opens one pull request with plain steps for trying it. It talks in plain language and never asks you to read code. Requests too big for one run are cut to the smallest useful version, and it tells you what to ask for next. Use the full flow below when you want to approve tickets, run several things at once, or run overnight.
 
 ### From idea to PR
 

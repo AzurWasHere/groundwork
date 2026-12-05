@@ -10,7 +10,7 @@
     {
       "name": "groundwork",
       "source": "./plugins/groundwork",
-      "description": "Platform-agnostic issue pipeline (/work, sequential or parallel) with worker and reviewer agents, plus /intake, which grills an idea into routed tickets, and /init, which detects the repo's platform (web, Roblox, or anything else by interview) and writes its gates, conventions and permissions."
+      "description": "Platform-agnostic issue pipeline (/work, sequential or parallel) with worker and reviewer agents, plus /one-shot, one request to one PR, /intake, which grills an idea into routed tickets, and /init, which detects the repo's platform (web, Roblox, or anything else by interview) and writes its gates, conventions and permissions."
     },
     {
       "name": "mattpocock-skills",
