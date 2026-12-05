@@ -21,7 +21,7 @@ Explore the parts of the codebase the idea touches, so your questions are about 
 
 ## 3. Grill
 
-Invoke the `grilling` skill (the `mattpocock-skills:grilling` one when both are listed) on the idea, and follow it until the user and you agree on: what changes for the user, what is out of scope, the acceptance criteria, and any decision a worker could not make alone. When the repo keeps a domain glossary or ADRs, also invoke `domain-modeling` and record the decisions as they land.
+Invoke the `grilling` skill (the `mattpocock-skills:grilling` one when both are listed) on the idea, and follow it until the user and you agree on: what changes for the user, what is out of scope, the acceptance criteria, and any decision a worker could not make alone. Any decision that sets a new convention (a pattern, naming rule, structure, dependency, or boundary later work must follow) is recorded before tickets are written: invoke `domain-modeling` and write its ADR under the `adr` folder named in `AGENTS.md`'s `## Project` table, plus a line in `## Conventions` that points at it. Workers start from the base branch and never see uncommitted files, so with the user's OK commit those two changes and push them (or open a small PR for them) before handing over. When the repo keeps a domain glossary, update it the same way.
 
 Grill harder on anything an unattended agent would otherwise guess: data that could be lost, money, security, and anything visual a person has to judge.
 

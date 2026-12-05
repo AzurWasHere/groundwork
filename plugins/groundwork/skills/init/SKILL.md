@@ -24,6 +24,7 @@ A table with the columns `Key`, `Value`:
 | Key         | Meaning                                                                                                                                                                              |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `base`      | The remote and branch every issue branches from and every diff is taken against, as `<remote>/<branch>` (for example `origin/main` or `origin/master`).                                |
+| `adr`       | The folder that holds the repo's Architecture Decision Records, one numbered file per convention (for example `docs/adr`). Every agent that introduces a new convention must add an ADR there and a line in `## Conventions` that points at it; the reviewer fails a change that does not. |
 | `interface` | Where the user-facing interface lives and how to list its screens, plus where shared components and design tokens are (for example routes under `app/`, or ScreenGuis under `src/client/UI`). `none` for a repo with no interface. |
 
 ### `## Gates`
@@ -87,7 +88,7 @@ When a gate needs a missing tool or config file the profile can add (a lint conf
 
 ### 4. Agree the rest
 
-Fill the `interface` row from what you saw in the repo, starting from the profile's hint. Show the profile's visual-verification procedure, conventions and review checklist, adjusted to what you saw in the repo (real folder names, real tools). Ask the user to confirm or edit them. Keep each convention to one line; drop any the repo plainly does not need.
+Fill the `adr` row with the folder the repo already uses for decision records (look for `docs/adr`, `docs/adrs`, `docs/decisions`, `.agents/adr`), or `docs/adr` when it has none; create the folder on the first ADR, not now. Fill the `interface` row from what you saw in the repo, starting from the profile's hint. Show the profile's visual-verification procedure, conventions and review checklist, adjusted to what you saw in the repo (real folder names, real tools). Ask the user to confirm or edit them. Keep each convention to one line; drop any the repo plainly does not need. Conventions from the profile need no ADR; a convention the user adds or changes in this step that reverses how the code already works gets one, written now in the format the worker agents use.
 
 ### 5. Write the files
 

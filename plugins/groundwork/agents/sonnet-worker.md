@@ -33,6 +33,15 @@ For a bug fix, follow the red → green loop in the `tdd` skill: write the faili
 
 Add or update tests where behavior changes. Test behavior and important failure cases, not implementation details. Never weaken or delete tests to make the implementation pass.
 
+## New conventions
+
+A convention is any pattern, naming rule, structure, dependency, or boundary that later work is expected to follow. Follow the existing ones wherever you can. When your change introduces one that neither `AGENTS.md`'s `## Conventions` nor an existing ADR records, record it in the same commit as the code:
+
+1. Add `<adr>/NNNN-<slug>.md`, where `<adr>` is the `adr` value in `AGENTS.md`'s `## Project` table (`docs/adr` when there is none) and `NNNN` is the next free number. Give it a title, `Status: accepted`, and Context, Decision, and Consequences sections of a few lines each.
+2. Add one line for it to `AGENTS.md`'s `## Conventions`, ending with the ADR's path, so every later agent sees it.
+
+Replacing a recorded convention works the same way: write the new ADR, set the old one's status to `superseded by NNNN`, and edit its line. A convention with no ADR fails review.
+
 ## Verification
 
 Run the gates in `AGENTS.md`'s `## Gates` table except `setup`, `copy`, `build` and `dev`, skipping any whose command is `none`; the orchestrator runs the build once after you report. Narrow the test gate to **related tests**: run `test-related` with `<files>` replaced by every file you changed against `<base>`, committed, uncommitted, and new; when `test-related` is `none`, run `test`. Run `test-shared` only when your diff touches one of its trigger paths and the delegation does not forbid it, since related tests cannot trace those changes. Failures listed in the delegation's test baseline are pre-existing; anything else is yours. Never claim a check passed unless it ran.

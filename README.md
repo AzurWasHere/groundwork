@@ -32,7 +32,7 @@ Every agent reads its platform facts from the repo's `AGENTS.md`, in five sectio
 
 | Section                  | What it holds                                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `## Project`             | `base`: the remote and branch issues start from (`origin/main`, `origin/master`, ...). `interface`: where the UI lives and how to list its screens. |
+| `## Project`             | `base`: the remote and branch issues start from (`origin/main`, `origin/master`, ...). `interface`: where the UI lives and how to list its screens. `adr`: the folder for Architecture Decision Records. |
 | `## Gates`               | One command per gate: `setup`, `copy`, `lint`, `format`, `typecheck`, `test`, `test-related`, `test-shared`, `build`, `dev`. |
 | `## Visual verification` | How the `ui` worker sees its change: a browser, Roblox Studio through its MCP server, or steps for a person. Starts with `Unattended: yes` or `no`. |
 | `## Conventions`         | The platform's binding rules, one line each.                                                                          |
@@ -47,6 +47,8 @@ Every agent reads its platform facts from the repo's `AGENTS.md`, in five sectio
 | `generic`  | Everything else                                                  | An interview, starting from Cargo, Go, Python, .NET, Unity or Godot guesses.                                      |
 
 It proves every gate command by running it before writing it down, asks you about the choices that are yours, and is safe to re-run: it replaces only its own sections. It also writes `.claude/settings.json` (allow rules for the gates, ask rules for publish and live-data commands), makes sure `CLAUDE.md` imports `AGENTS.md`, and creates the pipeline's GitHub labels.
+
+**New conventions need an ADR.** Any agent that introduces a convention (a pattern, naming rule, structure, dependency, or boundary later work must follow) adds a numbered ADR in the `adr` folder and a line in `## Conventions` pointing at it, in the same commit. The code reviewer returns `CHANGES REQUIRED` with a `Missing ADR` finding when one is absent, the chore worker stops instead of inventing one, and `intake` records them before tickets are written.
 
 To add a platform, add a profile file with the same sections as the others (`Detect`, `Questions`, `Gates`, `Visual verification`, `Conventions`, `Review checklist`, `Settings`).
 

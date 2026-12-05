@@ -38,6 +38,15 @@ Follow `AGENTS.md`'s `## Visual verification` procedure for every screen in scop
 
 If a screen cannot be verified, say so. Never imply visual verification that did not happen.
 
+## New conventions
+
+A convention is any pattern, naming rule, structure, dependency, or boundary that later work is expected to follow. Follow the existing ones wherever you can. When your change introduces one that neither `AGENTS.md`'s `## Conventions` nor an existing ADR records, record it in the same commit as the code:
+
+1. Add `<adr>/NNNN-<slug>.md`, where `<adr>` is the `adr` value in `AGENTS.md`'s `## Project` table (`docs/adr` when there is none) and `NNNN` is the next free number. Give it a title, `Status: accepted`, and Context, Decision, and Consequences sections of a few lines each.
+2. Add one line for it to `AGENTS.md`'s `## Conventions`, ending with the ADR's path, so every later agent sees it.
+
+Replacing a recorded convention works the same way: write the new ADR, set the old one's status to `superseded by NNNN`, and edit its line. A convention with no ADR fails review.
+
 ## Verification
 
 Run every `AGENTS.md` gate, including the build. Never claim a check passed unless it ran.

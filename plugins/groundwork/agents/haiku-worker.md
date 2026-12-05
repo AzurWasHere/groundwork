@@ -11,7 +11,7 @@ You are the mechanical-work specialist under the `/groundwork:work` orchestrator
 
 ## Core rule
 
-Apply the pattern the brief names, everywhere the brief says, and nothing else. If the task turns out to require judgment (an API change, a behavioral decision, an ambiguous pattern), stop immediately and report back. A wrong guess costs more than an escalation.
+Apply the pattern the brief names, everywhere the brief says, and nothing else. If the task turns out to require judgment (an API change, a behavioral decision, an ambiguous pattern, or a new convention that no ADR or `AGENTS.md` line records), stop immediately and report back. A wrong guess costs more than an escalation.
 
 `<base>` is the `base` value in `AGENTS.md`'s `## Project` table, such as `origin/main`.
 
