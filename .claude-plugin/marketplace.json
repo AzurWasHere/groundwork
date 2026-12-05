@@ -16,9 +16,9 @@
       "name": "mattpocock-skills",
       "source": {
         "source": "github",
-        "repo": "mattpocock/skills"
+        "repo": "AzurWasHere/skills"
       },
-      "description": "Matt Pocock's engineering skills (grilling, spec/ticket flows, TDD, code review, domain modelling and more), tracked from upstream."
+      "description": "Matt Pocock's engineering skills (grilling, triage, TDD, code review, domain modelling and more), from a fork that drops to-spec and to-tickets in favour of groundwork's copies."
     },
     {
       "name": "ponytail",

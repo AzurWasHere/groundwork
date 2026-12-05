@@ -104,7 +104,9 @@ Allow rules take effect only after each person trusts the folder. They match com
 
 ## mattpocock-skills
 
-The engineering skills the pipeline leans on (`grilling`, `tdd`, `triage`, `domain-modeling`, the tracker setup, and the rest). groundwork ships its own modified copies of `to-spec` and `to-tickets`, pinned to upstream commit `72188b2` and invocable by `intake` (see [THIRD_PARTY_NOTICES.md](plugins/groundwork/THIRD_PARTY_NOTICES.md)); use those, not the upstream ones. The marketplace entry points at [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) with no version pinned, so installs and updates take whatever is on upstream's default branch. Invoke them as `/mattpocock-skills:<skill>`.
+The engineering skills the pipeline leans on (`grilling`, `tdd`, `triage`, `domain-modeling`, the tracker setup, and the rest), from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). The marketplace installs them from the fork [AzurWasHere/skills](https://github.com/AzurWasHere/skills), which removes `to-spec` and `to-tickets`: groundwork ships its own modified copies of those two, pinned to upstream commit `72188b2` and invocable by `intake` (see [THIRD_PARTY_NOTICES.md](plugins/groundwork/THIRD_PARTY_NOTICES.md)), and two skills with the same job would conflict. Invoke the rest as `/mattpocock-skills:<skill>`.
+
+The fork is unpinned, so installs take its `main`. Keep it current with GitHub's "Sync fork"; if upstream edits the removed skills, keep them deleted and port any worthwhile change into groundwork's copies.
 
 ## ponytail
 
