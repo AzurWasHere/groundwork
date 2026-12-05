@@ -3,7 +3,7 @@ name: parallel-work
 description: Run several ready-for-agent GitHub issues at once, either the whole queue or the issues you name. Same per-issue pipeline as /groundwork:work (worktree, routed worker, gates, review, PR or park), with several issues in flight instead of one.
 argument-hint: "[low|medium|high|xhigh|max] [max issues in flight, 1-6; default 3] [#issue ...; omit to run the whole queue]"
 disable-model-invocation: true
-model: fable
+model: opus
 ---
 
 # Parallel Work
@@ -16,7 +16,7 @@ Request: `$ARGUMENTS`, in any order. A bare number from 1 to 6 is the most issue
 
 ## Running unattended
 
-This run is meant to go overnight, so it needs two things from the session before it starts, and it checks for them first: **auto mode**, because every unlisted command (`git -C`, `gh api`, compound shell lines) would otherwise stop the run at a permission prompt, and **the session model set to Fable** with `/model fable`, because this file's `model` line lasts only for the current turn and a run spans many. If either is missing, say so and stop before preflight.
+This run is meant to go overnight, so it needs two things from the session before it starts, and it checks for them first: **auto mode**, because every unlisted command (`git -C`, `gh api`, compound shell lines) would otherwise stop the run at a permission prompt, and **a session model of Opus or Fable** (`/model opus`, the default, or `/model fable` to opt in), because this file's `model` line lasts only for the current turn and a run spans many, and a Sonnet or Haiku router drifts on the run's rules. If auto mode is off or the session model is Sonnet or Haiku, say so and stop before preflight.
 
 Nobody is watching and nobody can answer mid-run, so a question like "Want me to...?" stalls every issue in flight. Every decision the run needs already has a rule in `/work` (skip, relabel, stop the issue, park, stop the batch): apply it and keep going. Ending a turn while workers are in flight is correct and expected: their completions wake you. Before ending a turn for any other reason, check your last paragraph: if it is a plan, a next step, or a promise about work not yet done, do that work now. End for good only when the run is complete or a `/work` rule says to stop the batch.
 

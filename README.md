@@ -57,7 +57,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 | ----------------- | ----- | ------------------------------------------------------------------------------------------------------- |
 | `init`            | skill | Sets a repo up for its platform: gates, visual verification, conventions, review checklist, settings, labels. |
 | `work`            | skill | Runs the `ready-for-agent` issue queue: worktree per issue, routed worker, gates, review, PR or park.   |
-| `parallel-work`   | skill | `/work`'s pipeline, several issues at once on a Fable router: the queue, or only the `#<n>` you name.   |
+| `parallel-work`   | skill | `/work`'s pipeline, several issues at once on an Opus router (Fable opt-in): the queue, or only the `#<n>` you name.   |
 | `code-reviewer`   | agent | Read-only review of a finished diff; returns PASS, PASS WITH NOTES, or CHANGES REQUIRED.                |
 | `sonnet-worker`   | agent | Default implementation worker.                                                                          |
 | `opus-worker`     | agent | `complex` work, and the escalation when a Sonnet attempt fails.                                         |
@@ -75,7 +75,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 - **`gh` 2.94 or newer**, logged in, on every machine that runs `/work`. Native blockers, sub-issues and `--json blockedBy` arrived in 2.94.
 - **`node`** on `PATH`, for the `native-blockers` hook.
 - The tracker docs from `/mattpocock-skills:setup-matt-pocock-skills` (`docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`). `/groundwork:init` runs or asks for it.
-- **Overnight runs** need the session in auto mode and on Fable: `/model fable`, then `/groundwork:parallel-work`. It checks both before preflight and stops if either is missing.
+- **Overnight runs** need the session in auto mode and on Opus or Fable: `/model opus` (or `/model fable` to opt in), then `/groundwork:parallel-work`. It checks both before preflight and stops on manual permissions or a Sonnet or Haiku session.
 
 ### From idea to PR
 
