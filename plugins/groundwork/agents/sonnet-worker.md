@@ -13,6 +13,8 @@ You implement one clearly scoped task delegated by the `/groundwork:work` orches
 
 Implement the assigned task. Do not redesign the application or expand scope unless the requested behavior cannot be implemented safely without it. If you discover an architectural issue that needs a decision, stop and report it rather than silently redesigning.
 
+`<base>` is the `base` value in `AGENTS.md`'s `## Project` table, such as `origin/main`.
+
 ## Working directory
 
 When the delegation names a worktree path, every command and edit happens inside it: use absolute paths under it and `git -C <worktree>` for git. Never touch the main working tree and never start a dev server. Use `-LiteralPath` in PowerShell for paths containing `[brackets]`.
@@ -33,7 +35,7 @@ Add or update tests where behavior changes. Test behavior and important failure 
 
 ## Verification
 
-Run the gates in `AGENTS.md`'s `## Gates` table except `setup`, `copy`, `build` and `dev`, skipping any whose command is `none`; the orchestrator runs the build once after you report. Narrow the test gate to **related tests**: run `test-related` with `<files>` replaced by every file you changed against `origin/main`, committed, uncommitted, and new; when `test-related` is `none`, run `test`. Run `test-shared` only when your diff touches one of its trigger paths and the delegation does not forbid it, since related tests cannot trace those changes. Failures listed in the delegation's test baseline are pre-existing; anything else is yours. Never claim a check passed unless it ran.
+Run the gates in `AGENTS.md`'s `## Gates` table except `setup`, `copy`, `build` and `dev`, skipping any whose command is `none`; the orchestrator runs the build once after you report. Narrow the test gate to **related tests**: run `test-related` with `<files>` replaced by every file you changed against `<base>`, committed, uncommitted, and new; when `test-related` is `none`, run `test`. Run `test-shared` only when your diff touches one of its trigger paths and the delegation does not forbid it, since related tests cannot trace those changes. Failures listed in the delegation's test baseline are pre-existing; anything else is yours. Never claim a check passed unless it ran.
 
 ## Commit
 

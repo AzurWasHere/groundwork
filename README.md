@@ -28,10 +28,11 @@ Then open the repo you want to work in and run `/groundwork:init`.
 
 ## How it stays platform-agnostic
 
-Every agent reads its platform facts from the repo's `AGENTS.md`, in four sections that `/groundwork:init` writes:
+Every agent reads its platform facts from the repo's `AGENTS.md`, in five sections that `/groundwork:init` writes:
 
 | Section                  | What it holds                                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `## Project`             | `base`: the remote and branch issues start from (`origin/main`, `origin/master`, ...). `interface`: where the UI lives and how to list its screens. |
 | `## Gates`               | One command per gate: `setup`, `copy`, `lint`, `format`, `typecheck`, `test`, `test-related`, `test-shared`, `build`, `dev`. |
 | `## Visual verification` | How the `ui` worker sees its change: a browser, Roblox Studio through its MCP server, or steps for a person. Starts with `Unattended: yes` or `no`. |
 | `## Conventions`         | The platform's binding rules, one line each.                                                                          |
@@ -74,6 +75,8 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 
 ### Requirements
 
+- **Git, GitHub issues and `gh`.** The pipeline's tracker is GitHub; `/groundwork:init` helps create the repo, install or upgrade `gh`, and log in. A repo whose issues live elsewhere cannot use `/work`.
+- **Any OS.** `/work`'s own commands run in the Bash tool (Git Bash on Windows), so they are the same on Windows, macOS and Linux.
 - **`gh` 2.94 or newer**, logged in, on every machine that runs `/work`. Native blockers, sub-issues and `--json blockedBy` arrived in 2.94.
 - **`node`** on `PATH`, for the `native-blockers` hook.
 - The tracker docs from `/mattpocock-skills:setup-matt-pocock-skills` (`docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`). `/groundwork:init` runs or asks for it.

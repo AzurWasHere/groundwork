@@ -15,7 +15,16 @@ Talk to the user in short plain sentences. Ask with `AskUserQuestion` whenever a
 
 ## The contract
 
-`AGENTS.md` at the repo root holds four sections that groundwork owns. Their headings are exact; agents look them up by name.
+`AGENTS.md` at the repo root holds five sections that groundwork owns. Their headings are exact; agents look them up by name.
+
+### `## Project`
+
+A table with the columns `Key`, `Value`:
+
+| Key         | Meaning                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `base`      | The remote and branch every issue branches from and every diff is taken against, as `<remote>/<branch>` (for example `origin/main` or `origin/master`).                                |
+| `interface` | Where the user-facing interface lives and how to list its screens, plus where shared components and design tokens are (for example routes under `app/`, or ScreenGuis under `src/client/UI`). `none` for a repo with no interface. |
 
 ### `## Gates`
 
@@ -50,7 +59,15 @@ What `groundwork:code-reviewer` checks for this platform, as one `### <area>` su
 
 ### 1. Look at the repo
 
-Run `git rev-parse --show-toplevel` and `gh repo view --json nameWithOwner`. If either fails, stop: groundwork needs a git repo with a GitHub remote and a logged-in `gh` 2.94 or newer (`gh --version`).
+The pipeline runs on git, GitHub issues and the `gh` CLI; getting those in place is part of setup, so check each and help with what is missing instead of only stopping:
+
+- `git rev-parse --show-toplevel` fails: offer to run `git init` and make a first commit.
+- `gh --version` is missing or below 2.94: give the install or upgrade command for this machine's package manager (`winget install GitHub.cli`, `brew install gh`, the distro's package), and wait.
+- `gh auth status` fails: ask the user to run `gh auth login` themselves; never handle their credentials.
+- `gh repo view --json nameWithOwner,defaultBranchRef` fails because there is no GitHub remote: offer to create one with `gh repo create`, asking private or public, and push. A repo whose issues live in another tracker cannot use `/groundwork:work`; say so plainly and stop.
+- `node --version` fails: the `native-blockers` hook needs Node on `PATH`; give the install command.
+
+The `base` value is `origin/` plus `defaultBranchRef.name` from that last command; confirm it with the user when the repo has more than one long-lived branch.
 
 Read, if present: `AGENTS.md`, `CLAUDE.md`, `README.md`, the CI workflows under `.github/workflows/`, and the manifest and tool files at the root (`package.json`, lockfiles, `default.project.json`, `rokit.toml`, `aftman.toml`, `wally.toml`, `selene.toml`, `stylua.toml`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `*.csproj`, `ProjectSettings/`, `project.godot`, and similar). CI workflows are the best evidence of what the gates already are.
 
@@ -70,13 +87,13 @@ When a gate needs a missing tool or config file the profile can add (a lint conf
 
 ### 4. Agree the rest
 
-Show the profile's visual-verification procedure, conventions and review checklist, adjusted to what you saw in the repo (real folder names, real tools). Ask the user to confirm or edit them. Keep each convention to one line; drop any the repo plainly does not need.
+Fill the `interface` row from what you saw in the repo, starting from the profile's hint. Show the profile's visual-verification procedure, conventions and review checklist, adjusted to what you saw in the repo (real folder names, real tools). Ask the user to confirm or edit them. Keep each convention to one line; drop any the repo plainly does not need.
 
 ### 5. Write the files
 
-- **`AGENTS.md`.** Create it, or replace only the four contract sections in place and keep every other section untouched. Above them, keep or add a one-paragraph description of the repo. Show the user the diff before writing when the file already existed.
+- **`AGENTS.md`.** Create it, or replace only the five contract sections in place and keep every other section untouched. Above them, keep or add a one-paragraph description of the repo. Show the user the diff before writing when the file already existed.
 - **`CLAUDE.md`.** Claude Code reads `CLAUDE.md`, not `AGENTS.md`, so make sure `CLAUDE.md` contains a line `@AGENTS.md`. Create it with only that line if missing; otherwise add the line at the top.
-- **`.claude/settings.json`.** Start from `settings.base.json` in this skill's directory. Replace `REPO_NAME` with the repo's folder name. Add an allow rule pair for every gate command except `copy`, as `Bash(<command> *)` and `PowerShell(<command> *)`. Permission rules are checked against each part of a chained command separately, so split a gate on `&&` and write one pair per part, each part exactly as in the table and without `<files>` or `<port>` placeholders (end the rule before them); plus the profile's extra allow and ask rules. If the file exists, merge: keep the user's rules, add the missing ones, never remove an ask rule.
+- **`.claude/settings.json`.** Start from `settings.base.json` in this skill's directory. Replace `REPO_NAME` with the repo's folder name, and `main` in the `git push` ask rules with the base branch when it has another name. Add an allow rule pair for every gate command except `copy`, as `Bash(<command> *)` and `PowerShell(<command> *)`. Permission rules are checked against each part of a chained command separately, so split a gate on `&&` and write one pair per part, each part exactly as in the table and without `<files>` or `<port>` placeholders (end the rule before them); plus the profile's extra allow and ask rules. If the file exists, merge: keep the user's rules, add the missing ones, never remove an ask rule.
 - **`.gitignore`.** Add whatever the gates produce that must not be committed (build outputs, screenshot folders), if not already ignored.
 
 ### 6. Labels and triage docs

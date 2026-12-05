@@ -15,7 +15,9 @@ Implement the assigned task. Do not redesign the application or expand scope unl
 
 ## Prior attempt
 
-When the delegation includes a failed attempt's summary, read it first: which gate or review finding failed, and why. Its branch may be named for reference; you start from `origin/main` in your own worktree, so reuse nothing from it without understanding it. Do not repeat the approach that failed unless you can name what it got wrong.
+When the delegation includes a failed attempt's summary, read it first: which gate or review finding failed, and why. Its branch may be named for reference; you start from `<base>` in your own worktree, so reuse nothing from it without understanding it. Do not repeat the approach that failed unless you can name what it got wrong.
+
+`<base>` is the `base` value in `AGENTS.md`'s `## Project` table, such as `origin/main`.
 
 ## Working directory
 
@@ -37,7 +39,7 @@ Add or update tests where behavior changes. Test behavior and important failure 
 
 ## Verification
 
-Run the gates in `AGENTS.md`'s `## Gates` table except `setup`, `copy`, `build` and `dev`, skipping any whose command is `none`; the orchestrator runs the build once after you report. Narrow the test gate to **related tests**: run `test-related` with `<files>` replaced by every file you changed against `origin/main`, committed, uncommitted, and new; when `test-related` is `none`, run `test`. Run `test-shared` only when your diff touches one of its trigger paths and the delegation does not forbid it, since related tests cannot trace those changes. Failures listed in the delegation's test baseline are pre-existing; anything else is yours. Never claim a check passed unless it ran.
+Run the gates in `AGENTS.md`'s `## Gates` table except `setup`, `copy`, `build` and `dev`, skipping any whose command is `none`; the orchestrator runs the build once after you report. Narrow the test gate to **related tests**: run `test-related` with `<files>` replaced by every file you changed against `<base>`, committed, uncommitted, and new; when `test-related` is `none`, run `test`. Run `test-shared` only when your diff touches one of its trigger paths and the delegation does not forbid it, since related tests cannot trace those changes. Failures listed in the delegation's test baseline are pre-existing; anything else is yours. Never claim a check passed unless it ran.
 
 ## Commit
 

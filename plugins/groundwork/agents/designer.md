@@ -13,7 +13,7 @@ You turn a Figma design into the real interface of the app, site, or game. The m
 1. Call the Figma MCP's `create_session` with the file key from the link before any other Figma tool, and reuse its session id. If a Figma skill for implementing designs is available, load it.
 2. Map the file with `get_metadata`: pages, frames, and which screens they correspond to.
 3. For each frame in scope, pull `get_design_context` and `get_screenshot`. Pull `get_variable_defs` for tokens, and `get_code_connect_map` to find Figma components already mapped to code.
-4. Map the interface: list its screens (routes, menus, HUD panels) and the shared components. Pair each screen with its frame, or mark it as having none.
+4. Map the interface the way the `interface` row of `AGENTS.md`'s `## Project` table describes: where the screens live, how to list them, and where shared components and design tokens are. Pair each screen with its frame, or mark it as having none.
 
 ## Extract the design system
 

@@ -10,6 +10,10 @@
 - Does any test touch a real database or other shared service? Those become `test-shared`.
 - Which locales does the UI ship, and where do message files live? Skip the i18n lines when there is no i18n.
 
+## Project
+
+`interface`: the framework's routes folder (`app/` or `pages/`), shared components (for example `src/components/`), and the design tokens or theme file.
+
 ## Gates
 
 | Gate           | Proposal                                                                        | Notes                                                                        |

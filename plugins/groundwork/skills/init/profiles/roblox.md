@@ -12,6 +12,10 @@ Any of `default.project.json` (or another `*.project.json`), `rokit.toml`, `aftm
 - Who play-tests: an agent through the Roblox Studio MCP, or the user? Some people play-test everything themselves; respect it.
 - Is the Roblox Studio MCP server connected on this machine (look for tools named `mcp__Roblox_Studio__*` or similar)? Note the server name for the settings rules.
 
+## Project
+
+`interface`: where ScreenGuis and other UI are built (code under the client source root, or instances in the place file), how to list the screens (HUD, menus, shops, prompts), and where shared UI components and the theme or style module live.
+
 ## Gates
 
 | Gate           | Proposal                                                                                                                                                                 | Notes                                                                                                                       |

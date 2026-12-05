@@ -24,6 +24,10 @@ Also ask:
 - Any tests that share one resource (a database, a device, a running editor)? Those become `test-shared`.
 - Which commands publish, deploy, or touch live data? Those become ask rules.
 
+## Project
+
+`interface`: ask where the user-facing interface lives and how its screens are listed; `none` for libraries, services and CLIs.
+
 ## Gates
 
 Whatever the interview settles, each command proven by running it. Prefer what CI already runs.

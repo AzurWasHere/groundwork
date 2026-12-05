@@ -7,7 +7,9 @@ disable-model-invocation: true
 
 # Work
 
-You are a thin router. In batch mode you are the longest-lived (and therefore most expensive) context in the pipeline, so stay small: route work, judge evidence, keep status. `AGENTS.md` is the engineering contract: its `## Gates` table defines every command you run (written by `/groundwork:init`); `docs/agents/issue-tracker.md` defines tracker conventions; `docs/agents/triage-labels.md` defines the state and routing labels. Label names below are the defaults; when that file maps a name differently, use its string.
+You are a thin router. In batch mode you are the longest-lived (and therefore most expensive) context in the pipeline, so stay small: route work, judge evidence, keep status. `AGENTS.md` is the engineering contract: its `## Gates` table defines every command you run (written by `/groundwork:init`); `docs/agents/issue-tracker.md` defines tracker conventions; `docs/agents/triage-labels.md` defines the state and routing labels. Label names below are the defaults; when that file maps a name differently, use its string. `<base>` is the `base` value in `AGENTS.md`'s `## Project` table, such as `origin/main`. Every `git` command below that names `origin` uses the remote in that value.
+
+Commands below are written for the Bash tool, which Claude Code has on every operating system (Git Bash on Windows), so the same lines work everywhere. Quote every path.
 
 Request: `$ARGUMENTS`, words in any order:
 
@@ -54,12 +56,12 @@ Before preflight, check the **model you are running on**: it must be Opus or Fab
 
 ### 0. Preflight (once per batch)
 
-`AGENTS.md` must have a `## Gates` table with every gate row `/groundwork:init` defines. If it is missing or incomplete, stop before anything else and tell the user to run `/groundwork:init`.
+`AGENTS.md` must have a `## Project` table with a `base` value and a `## Gates` table with every gate row `/groundwork:init` defines. If either is missing or incomplete, stop before anything else and tell the user to run `/groundwork:init`.
 
-```powershell
+```bash
 git fetch origin --prune
-$git = git rev-parse --path-format=absolute --git-common-dir; $repo = Split-Path $git -Parent; $repo; Join-Path (Split-Path $repo -Parent) "$(Split-Path $repo -Leaf).worktrees"
-New-Item -ItemType Directory -Force <worktree-root>\_logs, <worktree-root>\_screenshots
+repo=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); echo "$repo"; echo "$(dirname "$repo")/$(basename "$repo").worktrees"
+mkdir -p "<worktree-root>/_logs" "<worktree-root>/_screenshots"
 gh label list --limit 200 --json name --jq '.[].name'
 gh issue list --state open --label in-progress --json number,title,labels
 gh issue list --state open --label ready-for-agent --limit 500 --search "sort:created-asc -label:in-progress" --json number,title,labels
@@ -73,14 +75,14 @@ The `in-progress` list is other runs' claims and leftovers; touch none of them, 
 
 The last command is the queue, oldest first, unless the request named issues. Pick from it as Filling slots says.
 
-Baseline the gates on `origin/main` before touching any issue, starting from CI:
+Baseline the gates on the base branch before touching any issue, starting from CI:
 
-```powershell
-git rev-parse origin/main
+```bash
+git rev-parse <base>
 gh run list --commit <sha> --json workflowName,status,conclusion
 ```
 
-When every run on that commit completed with `success`, each gate that a workflow under `.github/workflows/` runs is green on `main`: record it as such and leave it out of the local baseline. Every gate no workflow runs, or every gate when a run is in progress, failed, or missing, gets a local baseline: `git worktree add --detach <worktree-root>/baseline origin/main`, set it up as in step 2 (`copy` and `setup`, no claim), run those gates as in step 4, record the results, then remove it. When CI covered every gate, create no baseline worktree.
+When every run on that commit completed with `success`, each gate that a workflow under `.github/workflows/` runs is green on `main`: record it as such and leave it out of the local baseline. Every gate no workflow runs, or every gate when a run is in progress, failed, or missing, gets a local baseline: `git worktree add --detach <worktree-root>/baseline <base>`, set it up as in step 2 (`copy` and `setup`, no claim), run those gates as in step 4, record the results, then remove it. When CI covered every gate, create no baseline worktree.
 
 - Lint, format, typecheck, or build red on `main`: stop the batch and report the gate with its first error lines. Every issue would inherit the failure.
 - Tests red on `main`: continue only if an open issue tracks every failing test. Those failures become the batch's test baseline: pass it to every worker and name it in every PR body. If the test runner cannot start at all, use a workaround only when the tracking issue documents one, apply it to every test run in the batch, and say so in each PR body. Otherwise stop.
@@ -97,7 +99,7 @@ When an issue leaves (PR opened, parked, stopped, or skipped), fill its slot wit
 
 ### 1. Brief
 
-```powershell
+```bash
 gh issue view <n> --json blockedBy
 gh api "repos/{owner}/{repo}/issues/<n>/sub_issues" --jq 'map(select(.state == "open")) | length'
 gh issue view <n> --json title,body,labels,comments
@@ -125,13 +127,13 @@ Claim the issue first, so other runs and people skip it: `gh issue edit <n> --ad
 
 Then make sure nothing is left over from an earlier attempt: `git worktree list`, `git branch --list "issue/<n>-*"`, and `git ls-remote --heads origin "issue/<n>-*"`. Any hit means another run or a dead one owns this issue: release the claim, report `skipped: leftover <branch or path>`, and move on; a human cleans it up.
 
-```powershell
+```bash
 git fetch origin
-git worktree add <worktree-root>/issue-<n> -b issue/<n>-<slug> origin/main
-<copy files, quoted and comma-separated> | ForEach-Object { Join-Path <repo> $_ } | Where-Object { Test-Path -LiteralPath $_ } | Copy-Item -Destination <worktree-root>/issue-<n> -PassThru
+git worktree add <worktree-root>/issue-<n> -b issue/<n>-<slug> <base>
+for f in <copy files>; do [ -e "<repo>/$f" ] && mkdir -p "$(dirname "<worktree-root>/issue-<n>/$f")" && cp -v "<repo>/$f" "<worktree-root>/issue-<n>/$f"; done; true
 ```
 
-The copy line takes the files in the `copy` gate; skip it when that gate is `none`. It prints what it copied; if it prints nothing, say so in one line. Then run the `setup` gate inside the worktree. Use `-LiteralPath` for paths containing `[brackets]`. You never run the `dev` gate; only `groundwork:opus-ui-worker` does, inside its worktree.
+The copy line takes the files in the `copy` gate; skip it when that gate is `none`. It prints what it copied; if it prints nothing, say so in one line. Then run the `setup` gate inside the worktree. You never run the `dev` gate; only `groundwork:opus-ui-worker` does, inside its worktree.
 
 Every later attempt on the same issue gets a fresh worktree and branch with a suffix, never the old ones: `issue-<n>-opus` and `issue/<n>-<slug>-opus` for the escalation, `issue-<n>-retry` and `issue/<n>-<slug>-retry` for a Recovery re-delegation.
 
@@ -152,13 +154,13 @@ With more than one slot, create and set up the worktrees (step 2) for every pick
 
 The worker's report ends one of three ways:
 
-- **Committed.** `git -C <worktree> status --porcelain` prints nothing and `git -C <worktree> log origin/main..HEAD --oneline` lists at least one commit. Go to step 4.
+- **Committed.** `git -C <worktree> status --porcelain` prints nothing and `git -C <worktree> log <base>..HEAD --oneline` lists at least one commit. Go to step 4.
 - **Stopped on a stop condition** (requirements conflict, a decision outside its scope, missing information). Not a strike and not Recovery: a person has to answer. Post the worker's question as an issue comment, `gh issue edit <n> --add-label needs-triage --remove-label ready-for-agent,in-progress`, remove the worktree and `git branch -D` its branch, report `stopped: needs decision`. Next issue.
 - **Anything else** (no commits and no stop condition, or work outside the brief): see Recovery.
 
 ### 4. Gates
 
-Re-run the `AGENTS.md` gates yourself inside the worktree: `lint`, `format`, `typecheck`, then the test gate narrowed to **related tests**, the same scope the workers use (`test-related` with `<files>` replaced by `git -C <worktree> diff --name-only --diff-filter=d origin/main...HEAD`, or `test` when `test-related` is `none`), then `build`. Skip any gate whose command is `none`. When that diff touches a `test-shared` trigger path, also run `test-shared`. Workers skip the build gate, so your build run is its only one. With more than one slot, workers also skip `test-shared`, so your run is its only one too.
+Re-run the `AGENTS.md` gates yourself inside the worktree: `lint`, `format`, `typecheck`, then the test gate narrowed to **related tests**, the same scope the workers use (`test-related` with `<files>` replaced by `git -C <worktree> diff --name-only --diff-filter=d <base>...HEAD`, or `test` when `test-related` is `none`), then `build`. Skip any gate whose command is `none`. When that diff touches a `test-shared` trigger path, also run `test-shared`. Workers skip the build gate, so your build run is its only one. With more than one slot, workers also skip `test-shared`, so your run is its only one too.
 
 Run one issue's gates at a time, never two issues' gate commands in parallel: they compete for CPU, and `test-shared` uses one shared resource.
 
@@ -175,7 +177,7 @@ Invoke `groundwork:code-reviewer` with the worktree path, the full spec includin
 
 ### 6. Strike two → escalate or park
 
-**Sonnet route, first strike two:** escalate once instead of parking. Another Sonnet round costs about as much as one Opus attempt and is less likely to land. Remove the worktree (rule below) and keep its branch, create the `-opus` worktree and branch from `origin/main` as in step 2 (the claim already stands), and delegate to `groundwork:opus-worker` with the full brief plus a failure summary (which gate or finding, both attempts, the old branch name). Then continue from step 3's Committed check with this attempt; it gets its own fix round. Report `escalated: sonnet → opus`.
+**Sonnet route, first strike two:** escalate once instead of parking. Another Sonnet round costs about as much as one Opus attempt and is less likely to land. Remove the worktree (rule below) and keep its branch, create the `-opus` worktree and branch from `<base>` as in step 2 (the claim already stands), and delegate to `groundwork:opus-worker` with the full brief plus a failure summary (which gate or finding, both attempts, the old branch name). Then continue from step 3's Committed check with this attempt; it gets its own fix round. Report `escalated: sonnet → opus`.
 
 **Every other route, or the escalated attempt's strike two:** park.
 
@@ -187,12 +189,12 @@ Invoke `groundwork:code-reviewer` with the worktree path, the full spec includin
 
 `<branch>` is the branch that passed: `issue/<n>-<slug>`, or the `-opus` or `-retry` branch of a later attempt.
 
-```powershell
+```bash
 git -C <worktree> push -u origin <branch>
 gh pr create --head <branch> --title "<issue title>" --body-file <worktree-root>/_logs/issue-<n>-pr.md
 ```
 
-PR body: `Closes #<n>`, the worker's summary, gate results with any baseline failures named and the test gate marked as related tests only, reviewer notes if any, and screenshot paths for UI work (`gh` cannot attach images, so the human drags them in). Before opening it, compare its changed files (`git -C <worktree> diff --name-only origin/main...HEAD`) with every other open PR from this run (`gh pr view <n> --json files`, numbers from run state); when they overlap, name the other PR and the merge order, older issue first.
+PR body: `Closes #<n>`, the worker's summary, gate results with any baseline failures named and the test gate marked as related tests only, reviewer notes if any, and screenshot paths for UI work (`gh` cannot attach images, so the human drags them in). Before opening it, compare its changed files (`git -C <worktree> diff --name-only <base>...HEAD`) with every other open PR from this run (`gh pr view <n> --json files`, numbers from run state); when they overlap, name the other PR and the merge order, older issue first.
 
 Record the PR number in run state and comment the PR link on the issue. Swap its state so later batches skip it while the PR awaits merge: `gh issue edit <n> --add-label ready-for-human --remove-label ready-for-agent`. Keep `in-progress`: the claim stands until the PR merges and `Closes #<n>` closes the issue. Never merge, never enable auto-merge, never force-push. Then remove the worktree and `git branch -D` every local `issue/<n>-*` branch, the failed attempts included; the one that matters is on origin now. Next issue.
 
