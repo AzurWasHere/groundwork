@@ -93,8 +93,8 @@ gh label create chore --force --color C5DEF5 --description "Routes to the Haiku 
 gh label create complex --force --color 5319E7 --description "Routes to the Opus worker"
 ```
 
-Then, if `docs/agents/triage-labels.md` has no section on routing labels, add one: every issue that any skill (`/to-tickets` or `/triage`) labels `ready-for-agent` also gets exactly one of `ui` (visual or interface work someone has to see), `chore` (one mechanical pattern, applied as the issue names it), `complex` (cross-cutting, security- or data-sensitive, or risky), or none (the default Sonnet route). `/work` classifies an issue that arrives without one, so a missed label costs a guess, not a wrong worker.
+Then, if `docs/agents/triage-labels.md` has no section on routing labels, add one: every issue that any skill (`groundwork:to-tickets` or `/triage`) labels `ready-for-agent` also gets exactly one of `ui` (visual or interface work someone has to see), `chore` (one mechanical pattern, applied as the issue names it), `complex` (cross-cutting, security- or data-sensitive, or risky), or none (the default Sonnet route). `/work` classifies an issue that arrives without one, so a missed label costs a guess, not a wrong worker.
 
 ### 7. Report
 
-List what you wrote and created, every gate with its proven result (passed, failed on real errors, or `none` and why), anything the user still has to install or run, and the one-line next step: commit these files, then `/mattpocock-skills:to-spec` or `/to-tickets` to make the first issue. Do not commit unless the user says so.
+List what you wrote and created, every gate with its proven result (passed, failed on real errors, or `none` and why), anything the user still has to install or run, and the one-line next step: commit these files, then `/groundwork:intake <idea>` to make the first issues. Do not commit unless the user says so.

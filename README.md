@@ -56,6 +56,9 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 | Component         | Kind  | Purpose                                                                                                 |
 | ----------------- | ----- | ------------------------------------------------------------------------------------------------------- |
 | `init`            | skill | Sets a repo up for its platform: gates, visual verification, conventions, review checklist, settings, labels. |
+| `intake`          | skill | `/groundwork:intake <idea>`: grills you, then publishes a spec and/or tickets ready for `/work`.         |
+| `to-tickets`      | skill | Splits a plan, conversation or spec issue into routed, natively blocked tickets. Invoked by `intake`.   |
+| `to-spec`         | skill | Records a large feature as one spec issue before it is split. Invoked by `intake`.                      |
 | `work`            | skill | Runs the `ready-for-agent` queue, or the `#<n>` you name: worktree per issue, routed worker, gates, review, PR or park. `[slots 1-6]` runs several in parallel; `overnight` runs unattended (3 slots by default). |
 | `code-reviewer`   | agent | Read-only review of a finished diff; returns PASS, PASS WITH NOTES, or CHANGES REQUIRED.                |
 | `sonnet-worker`   | agent | Default implementation worker.                                                                          |
@@ -78,12 +81,12 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 
 ### From idea to PR
 
-1. `/mattpocock-skills:grill-me` to pressure-test the idea.
-2. Optionally `/mattpocock-skills:to-spec` to record it as one spec issue. `/work` never runs a spec itself; it marks an unsplit one `ready-for-human` and asks for step 3.
-3. `/mattpocock-skills:to-tickets` (on the conversation, or on the spec issue: `/to-tickets #<n>`) to split it into issues joined by native blockers. It labels them `ready-for-agent` and, following `docs/agents/triage-labels.md`, gives each its routing label (`ui`, `chore`, `complex`, or none). No `/triage` pass is needed. A split spec keeps `ready-for-agent`; `/work` marks such a parent `ready-for-human` when it meets one.
+1. `/groundwork:intake <idea>` grills you until the idea is sharp, then picks the path: small work goes straight to `groundwork:to-tickets`; large work first gets a spec issue from `groundwork:to-spec` (labelled `ready-for-human`, kept as the record) and is then split into tickets from it. Both wait for your approval before publishing.
+2. The tickets come out ready: `ready-for-agent`, native blockers, acceptance criteria, out-of-scope list, and a routing label (`ui`, `chore`, `complex`, or none). No `/triage` pass is needed. Intake ends with the `/groundwork:work` command for the frontier.
+3. To split a spec you already have, run `/groundwork:intake split #<n>`.
 4. `/groundwork:work` for one issue or a short queue in the daytime, one at a time; `/groundwork:work overnight` to run up to three issues that do not block each other at once, unattended. Name issues (e.g. `/groundwork:work #42 #57`) to run only those. A blocked issue waits until its blocker's PR merges, so a chain of N dependent issues takes N runs with a human merge between each.
 
-Issues that did not come from `/to-tickets` (bug reports, playtester reports, anything someone else filed) go through `/mattpocock-skills:triage` instead: it checks the request is not already built, reproduces bugs, writes an agent brief, and sets `ready-for-agent` with a routing label. `/work` treats the body plus that brief as the spec.
+Issues that did not come from groundwork's `to-tickets` (bug reports, playtester reports, anything someone else filed) go through `/mattpocock-skills:triage` instead: it checks the request is not already built, reproduces bugs, writes an agent brief, and sets `ready-for-agent` with a routing label. `/work` treats the body plus that brief as the spec.
 
 `/work` sends any issue without testable acceptance criteria, or with a blocker written only as text, back to `needs-triage`. An issue that arrives without a routing label is classified from its spec and labelled before it is routed. The `native-blockers` hook stops text blockers earlier, when an issue is created or edited.
 
@@ -101,7 +104,7 @@ Allow rules take effect only after each person trusts the folder. They match com
 
 ## mattpocock-skills
 
-The engineering skills the `/work` pipeline leans on (`tdd`, `triage`, `to-tickets`, `code-review`, `domain-modeling`, and the rest). The marketplace entry points at [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) with no version pinned, so installs and updates take whatever is on upstream's default branch. Invoke them as `/mattpocock-skills:<skill>`.
+The engineering skills the pipeline leans on (`grilling`, `tdd`, `triage`, `domain-modeling`, the tracker setup, and the rest). groundwork ships its own modified copies of `to-spec` and `to-tickets`, pinned to upstream commit `72188b2` and invocable by `intake` (see [THIRD_PARTY_NOTICES.md](plugins/groundwork/THIRD_PARTY_NOTICES.md)); use those, not the upstream ones. The marketplace entry points at [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) with no version pinned, so installs and updates take whatever is on upstream's default branch. Invoke them as `/mattpocock-skills:<skill>`.
 
 ## ponytail
 
