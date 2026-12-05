@@ -4,6 +4,25 @@ A Claude Code plugin marketplace that works on any platform. The `groundwork` pl
 
 ## Install
 
+### The easy way: paste this into Claude Code
+
+Open Claude Code in the folder of the project you want to work on, paste the whole block, and answer its questions.
+
+```text
+Install the groundwork plugin for me and get this project ready to use it. I am not a programmer, so use plain language, do the steps yourself, and only ask me when you truly need me.
+
+1. Check that these exist and tell me, in one line each, what is missing and the exact command to install it on my computer: git, the GitHub CLI (gh, version 2.94 or newer), and Node.js. If gh is not logged in, ask me to run "gh auth login" myself and wait. Never ask for my passwords or tokens.
+2. Run these commands, one at a time, and stop to tell me if one fails:
+   claude plugin marketplace add AzurWasHere/groundwork
+   claude plugin install groundwork@groundwork
+   claude plugin install mattpocock-skills@groundwork
+3. Do not install anything else, and do not install from any other source.
+4. Tell me to type /reload-plugins (or restart Claude Code if that does not work), and then to type /groundwork:init so the project gets set up. Explain in two sentences what /groundwork:init will ask me.
+5. After that, tell me the one command I will use most: /groundwork:one-shot followed by what I want built, in my own words.
+```
+
+### By hand
+
 In Claude Code:
 
 ```
