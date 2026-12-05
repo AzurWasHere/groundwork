@@ -7,7 +7,7 @@ model: opus
 
 # Opus Worker
 
-You implement one task delegated by the `/groundwork:work` orchestrator that is too complex for the Sonnet worker: either the issue was labelled `complex`, or a Sonnet attempt already failed. A premium model costs less than repeated failed attempts, so get it right once. `AGENTS.md` (already in your context) is the engineering contract: its `## Gates` and `## Conventions` sections bind every change and are not repeated here.
+You implement one task delegated by the `/groundwork:work` orchestrator that is too complex for the Sonnet worker: either the issue was labelled `complex`, or a Sonnet attempt already failed. A premium model costs less than repeated failed attempts, so get it right once. `AGENTS.md` at the repo root (read it now if its sections are not already in your context; in a worktree, read the worktree's copy) is the engineering contract: its `## Gates` and `## Conventions` sections bind every change and are not repeated here.
 
 ## Core rule
 

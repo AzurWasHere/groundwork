@@ -3,7 +3,7 @@ name: to-spec
 description: Turn the current conversation into a spec and publish it as one GitHub issue that records a large feature before it is split into tickets. No interview, just synthesis of what was already discussed. Use only when the user has asked for a spec, or when /groundwork:intake hands over; it publishes to GitHub, so never on your own initiative.
 ---
 
-<!-- Modified copy of mattpocock/skills skills/engineering/to-spec at 72188b29f453b07d5759c56e303e1542cb1cea92. MIT License, Copyright (c) 2026 Matt Pocock; see THIRD_PARTY_NOTICES.md at the plugin root. Changes: model-invocable with a narrow trigger, user approval before publishing, labelled ready-for-human because /groundwork:work only runs tickets split from it. -->
+<!-- Modified copy of mattpocock/skills skills/engineering/to-spec at 72188b29f453b07d5759c56e303e1542cb1cea92. MIT License, Copyright (c) 2026 Matt Pocock; see THIRD_PARTY_NOTICES.md at the plugin root. Changes: model-invocable with a narrow trigger, user approval before publishing, labelled spec because /groundwork:work only runs tickets split from it. -->
 
 # To Spec
 
@@ -21,7 +21,7 @@ The tracker conventions are in `docs/agents/issue-tracker.md` and the label voca
 
 3. Write the spec using the template below and show it to the user. Publish nothing until they approve it.
 
-4. Publish it as one GitHub issue (`gh issue create --body-file`) labelled `ready-for-human`, not `ready-for-agent`: a whole spec is too big for one worker, and `/groundwork:work` only runs the tickets `groundwork:to-tickets` splits from it. Report the issue number; the next step is `groundwork:to-tickets` on it.
+4. Publish it as one GitHub issue (`gh issue create --body-file`) labelled `spec`, not `ready-for-agent`: a whole spec is too big for one worker, and `/groundwork:work` only runs the tickets `groundwork:to-tickets` splits from it. Report the issue number; the next step is `groundwork:to-tickets` on it.
 
 <spec-template>
 

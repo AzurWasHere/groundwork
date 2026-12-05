@@ -105,6 +105,8 @@ Create or update the pipeline's labels (`--force` makes this safe to repeat):
 ```bash
 gh label create in-progress --force --color FBCA04 --description "Claimed by an agent run; stays until the PR merges"
 gh label create ai-parked --force --color B60205 --description "An agent run failed twice; a human decides"
+gh label create in-review --force --color 0E8A16 --description "An agent opened a PR; a human reviews and merges"
+gh label create spec --force --color D4C5F9 --description "A spec or parent issue; its tickets carry the work"
 gh label create ui --force --color 1D76DB --description "Routes to the Opus UI worker"
 gh label create chore --force --color C5DEF5 --description "Routes to the Haiku worker"
 gh label create complex --force --color 5319E7 --description "Routes to the Opus worker"

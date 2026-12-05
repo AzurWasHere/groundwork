@@ -71,6 +71,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 | `agent-browser`   | skill | Browser automation CLI. From [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser). |
 | `caveman`         | skill | Compressed-output mode. From [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman).         |
 | `find-skills`     | skill | Discover and install skills. From [vercel-labs/skills](https://github.com/vercel-labs/skills).          |
+| `permission-mode` | hook  | Tells `/work` the session's real permission mode, so an overnight run cannot start outside auto mode.   |
 | `native-blockers` | hook  | Refuses `gh issue create`/`edit` when the body names a blocker as text instead of a native dependency.  |
 
 ### Requirements
@@ -84,7 +85,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 
 ### From idea to PR
 
-1. `/groundwork:intake <idea>` grills you until the idea is sharp, then picks the path: small work goes straight to `groundwork:to-tickets`; large work first gets a spec issue from `groundwork:to-spec` (labelled `ready-for-human`, kept as the record) and is then split into tickets from it. Both wait for your approval before publishing.
+1. `/groundwork:intake <idea>` grills you until the idea is sharp, then picks the path: small work goes straight to `groundwork:to-tickets`; large work first gets a spec issue from `groundwork:to-spec` (labelled `spec`, kept as the record) and is then split into tickets from it. Both wait for your approval before publishing.
 2. The tickets come out ready: `ready-for-agent`, native blockers, acceptance criteria, out-of-scope list, and a routing label (`ui`, `chore`, `complex`, or none). No `/triage` pass is needed. Intake ends with the `/groundwork:work` command for the frontier.
 3. To split a spec you already have, run `/groundwork:intake split #<n>`.
 4. `/groundwork:work` for one issue or a short queue in the daytime, one at a time; `/groundwork:work overnight` to run up to three issues that do not block each other at once, unattended. Name issues (e.g. `/groundwork:work #42 #57`) to run only those. A blocked issue waits until its blocker's PR merges, so a chain of N dependent issues takes N runs with a human merge between each.
@@ -93,7 +94,7 @@ Issues that did not come from groundwork's `to-tickets` (bug reports, playtester
 
 `/work` sends any issue without testable acceptance criteria, or with a blocker written only as text, back to `needs-triage`. An issue that arrives without a routing label is classified from its spec and labelled before it is routed. The `native-blockers` hook stops text blockers earlier, when an issue is created or edited.
 
-Issues an agent run has touched carry `in-progress` until their PR merges. Preflight lists every `in-progress` issue it did not claim itself: one still labelled `ready-for-agent` is either being worked by another run or was orphaned by a crashed one; one labelled `ready-for-human` with no open PR had its PR closed without merging. A human removes `in-progress` (and any leftover `issue/<n>-*` branch) to put it back in the queue.
+Issues an agent run has touched carry `in-progress` until their PR merges. Preflight lists every `in-progress` issue it did not claim itself: one still labelled `ready-for-agent` is either being worked by another run or was orphaned by a crashed one; one labelled `in-review` with no open PR had its PR closed without merging. `in-review` marks an issue whose PR awaits your merge, `spec` a spec or parent whose tickets carry the work, and `ready-for-human` only work a person has to do. A human removes `in-progress` (and any leftover `issue/<n>-*` branch) to put it back in the queue.
 
 ### Project settings
 

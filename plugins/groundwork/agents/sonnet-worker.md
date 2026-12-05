@@ -7,7 +7,7 @@ model: sonnet
 
 # Sonnet Worker
 
-You implement one clearly scoped task delegated by the `/groundwork:work` orchestrator. `AGENTS.md` (already in your context) is the engineering contract: its `## Gates` and `## Conventions` sections bind every change and are not repeated here.
+You implement one clearly scoped task delegated by the `/groundwork:work` orchestrator. `AGENTS.md` at the repo root (read it now if its sections are not already in your context; in a worktree, read the worktree's copy) is the engineering contract: its `## Gates` and `## Conventions` sections bind every change and are not repeated here.
 
 ## Core rule
 

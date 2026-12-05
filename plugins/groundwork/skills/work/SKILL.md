@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Work
 
-You are a thin router. In batch mode you are the longest-lived (and therefore most expensive) context in the pipeline, so stay small: route work, judge evidence, keep status. `AGENTS.md` is the engineering contract: its `## Gates` table defines every command you run (written by `/groundwork:init`); `docs/agents/issue-tracker.md` defines tracker conventions; `docs/agents/triage-labels.md` defines the state and routing labels. Label names below are the defaults; when that file maps a name differently, use its string. `<base>` is the `base` value in `AGENTS.md`'s `## Project` table, such as `origin/main`. Every `git` command below that names `origin` uses the remote in that value.
+You are a thin router. In batch mode you are the longest-lived (and therefore most expensive) context in the pipeline, so stay small: route work, judge evidence, keep status. `AGENTS.md` is the engineering contract: its `## Gates` table defines every command you run (written by `/groundwork:init`); `docs/agents/issue-tracker.md` defines tracker conventions; `docs/agents/triage-labels.md` defines the state and routing labels. Three labels each mean one thing: `spec` is a spec or parent whose tickets carry the work, `in-review` is an issue whose PR awaits a human merge, and `ready-for-human` is work only a person can do. Label names below are the defaults; when that file maps a name differently, use its string. `<base>` is the `base` value in `AGENTS.md`'s `## Project` table, such as `origin/main`. Every `git` command below that names `origin` uses the remote in that value.
 
 Commands below are written for the Bash tool, which Claude Code has on every operating system (Git Bash on Windows), so the same lines work everywhere. Quote every path.
 
@@ -47,7 +47,7 @@ Before preflight, check the **model you are running on**: it must be Opus or Fab
 
 **Overnight run** (`overnight` given), unattended:
 
-- **Auto mode** must be on, because every unlisted command (`git -C`, `gh api`, compound shell lines) would otherwise stop the run at a permission prompt. If it is off, say so and stop before preflight.
+- **Auto mode** must be on, because every unlisted command (`git -C`, `gh api`, compound shell lines) would otherwise stop the run at a permission prompt. The plugin's hook adds a line `groundwork: permission mode is <mode>` to this request; trust it over anything else. Continue only when the mode is `auto` or `bypassPermissions`; on any other value, say which mode it found and stop before preflight. If the line is missing (the hook did not run), say that auto mode could not be verified and stop; the user restarts with the plugin's hooks enabled.
 - Nobody can answer mid-run, so a question like "Want me to...?" stalls every issue in flight. Every decision the run needs already has a rule here (skip, relabel, stop the issue, park, stop the batch): apply it and keep going.
 - Ending a turn while workers are in flight is correct and expected: their completions wake you. Before ending a turn for any other reason, check your last paragraph: if it is a plan, a next step, or a promise about work not yet done, do that work now. End for good only when the run is complete or a rule says to stop the batch.
 - Before reporting any issue event, check the claim against a tool result from this run, such as gate exit codes, a reviewer verdict, or a PR link. If something is unverified, say so.
@@ -69,9 +69,9 @@ gh issue list --state open --label ready-for-agent --limit 500 --search "sort:cr
 
 The second command prints two paths: `<repo>`, the main checkout (correct even when this session itself runs inside a worktree), and `<worktree-root>`, `<parent>/<repo>.worktrees`. Every worktree in the batch lives under the root, never under another repo's folder.
 
-The label list must contain `needs-triage`, `ready-for-agent`, `ready-for-human`, `in-progress`, and `ai-parked`; if any is missing, stop the batch and report it, since a later relabel would fail half-way. Report missing routing labels (`ui`, `chore`, `complex`) in one line and continue.
+The label list must contain `needs-triage`, `ready-for-agent`, `ready-for-human`, `in-progress`, `in-review`, `spec`, and `ai-parked`; if any is missing, stop the batch and report it, since a later relabel would fail half-way. Report missing routing labels (`ui`, `chore`, `complex`) in one line and continue.
 
-The `in-progress` list is other runs' claims and leftovers; touch none of them, report each in one line. With `ready-for-agent`: `claimed: #<n>`, live or orphaned, a human decides. With `ready-for-human`: run `gh pr list --state open --search "Closes #<n>" --json number`; no result means its PR was closed without merging: `abandoned PR: #<n>`.
+The `in-progress` list is other runs' claims and leftovers; touch none of them, report each in one line. With `ready-for-agent`: `claimed: #<n>`, live or orphaned, a human decides. With `in-review`: run `gh pr list --state open --search "Closes #<n>" --json number`; no result means its PR was closed without merging: `abandoned PR: #<n>`.
 
 The last command is the queue, oldest first, unless the request named issues. Pick from it as Filling slots says.
 
@@ -108,22 +108,22 @@ gh issue view <n> --json title,body,labels,comments
 A non-zero exit from any of these stops the batch with the error (an old `gh` without `blockedBy` is the usual cause; `gh` 2.94 or newer is required). Never read an error message as a blocker.
 
 - **Blocked.** Every `blockedBy` entry whose state is `OPEN` is a still-open blocker: skip without commenting or relabelling and report `skipped: blocked by #<x>`. A blocker clears only when its issue closes (its PR merged).
-- **Parent.** A count above zero means `/to-tickets` split this issue into sub-issues and the children carry the work: comment that, swap `ready-for-agent` for `ready-for-human`, report `skipped: parent`.
+- **Parent.** A count above zero means `/to-tickets` split this issue into sub-issues and the children carry the work: comment that, swap `ready-for-agent` for `spec`, report `skipped: parent`.
 - **Claimed.** If `labels` now contains `in-progress` or lacks `ready-for-agent`, another run or a person took it after preflight: report `skipped: claimed`.
-- **Unsplit spec.** A body with a `## User Stories` section and no `## Acceptance criteria` section is a whole `/to-spec` spec, too big for one worker. Comment that it needs splitting first (`groundwork:to-tickets` on #<n>, for example through `/groundwork:intake split #<n>`), swap `ready-for-agent` for `ready-for-human`, report `skipped: spec`.
+- **Unsplit spec.** A body with a `## User Stories` section and no `## Acceptance criteria` section is a whole `/to-spec` spec, too big for one worker. Comment that it needs splitting first (`groundwork:to-tickets` on #<n>, for example through `/groundwork:intake split #<n>`), swap `ready-for-agent` for `spec`, report `skipped: spec`.
 
 Issues come ready from `groundwork:to-tickets` or from `/triage`; neither has to follow the other. Then two checks. Failing either means the issue was set up wrong: comment why, swap `ready-for-agent` for `needs-triage`, report `skipped: untriaged`, move on.
 
 - **Acceptance criteria.** The spec is the body plus the latest comment containing a line that is exactly `## Agent Brief`, when `/triage` posted one. It must hold testable acceptance criteria that do not contradict each other.
 - **Native blockers only.** The body and comments must not name a blocker as text ("Blocked by #12", "depends on #12", a `## Blocked by` list) unless every issue named is in `blockedBy` or already closed. A text-only dependency is invisible to the check above, so the issue could start before its blocker.
 
-**Routing label.** When the issue has none of `ui`, `chore`, `complex`, classify it from its spec, never from the code: `ui` when the change is visual or interface work someone has to see, `chore` when it is one mechanical pattern applied as the spec names it, `complex` when it is cross-cutting, security- or data-sensitive, or the spec itself flags it as risky, otherwise none. Apply a chosen label with `gh issue edit <n> --add-label <label>` and report `routed: <label> (classified)`.
+**Routing label.** When the issue has none of `ui`, `chore`, `complex`, classify it from its spec, never from the code: `ui` when the change is visual or interface work someone has to see, `chore` when it is one mechanical pattern applied as the spec names it, `complex` when it is cross-cutting, security- or data-sensitive, or the spec itself flags it as risky, otherwise none. Decide it here, because Filling slots needs the route, but write nothing yet: the label goes on with the claim in step 2, so an issue skipped by a later check keeps no guessed label.
 
 If the work requires a schema migration or any destructive data operation not explicitly pre-approved in the issue, do not attempt it: comment, then `gh issue edit <n> --add-label ready-for-human --remove-label ready-for-agent`, move on.
 
 ### 2. Worktree
 
-Claim the issue first, so other runs and people skip it: `gh issue edit <n> --add-label in-progress`. Only parking or a stop releases the claim; an issue that gets a PR keeps the label until the PR merges and closes it.
+Claim the issue first, so other runs and people skip it: `gh issue edit <n> --add-label in-progress`, adding the route label step 1 classified in the same command (`--add-label in-progress,<label>`) and reporting `routed: <label> (classified)`. Only parking or a stop releases the claim; an issue that gets a PR keeps the label until the PR merges and closes it.
 
 Then make sure nothing is left over from an earlier attempt: `git worktree list`, `git branch --list "issue/<n>-*"`, and `git ls-remote --heads origin "issue/<n>-*"`. Any hit means another run or a dead one owns this issue: release the claim, report `skipped: leftover <branch or path>`, and move on; a human cleans it up.
 
@@ -196,7 +196,7 @@ gh pr create --head <branch> --title "<issue title>" --body-file <worktree-root>
 
 PR body: `Closes #<n>`, the worker's summary, gate results with any baseline failures named and the test gate marked as related tests only, reviewer notes if any, and screenshot paths for UI work (`gh` cannot attach images, so the human drags them in). Before opening it, compare its changed files (`git -C <worktree> diff --name-only <base>...HEAD`) with every other open PR from this run (`gh pr view <n> --json files`, numbers from run state); when they overlap, name the other PR and the merge order, older issue first.
 
-Record the PR number in run state and comment the PR link on the issue. Swap its state so later batches skip it while the PR awaits merge: `gh issue edit <n> --add-label ready-for-human --remove-label ready-for-agent`. Keep `in-progress`: the claim stands until the PR merges and `Closes #<n>` closes the issue. Never merge, never enable auto-merge, never force-push. Then remove the worktree and `git branch -D` every local `issue/<n>-*` branch, the failed attempts included; the one that matters is on origin now. Next issue.
+Record the PR number in run state and comment the PR link on the issue. Swap its state so later batches skip it while the PR awaits merge: `gh issue edit <n> --add-label in-review --remove-label ready-for-agent`. Keep `in-progress`: the claim stands until the PR merges and `Closes #<n>` closes the issue. Never merge, never enable auto-merge, never force-push. Then remove the worktree and `git branch -D` every local `issue/<n>-*` branch, the failed attempts included; the one that matters is on origin now. Next issue.
 
 ### End of batch
 
