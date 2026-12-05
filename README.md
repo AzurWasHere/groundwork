@@ -101,7 +101,7 @@ Plugins cannot carry permission rules, so `/groundwork:init` writes each repo's 
 
 - **Allow** the `git` and `gh` commands `/work` and its agents run, and every gate command, for both the Bash and PowerShell tools.
 - **Ask** before force-pushes, pushes to `main`, `--no-verify` commits, `git reset --hard`, `git clean`, `gh pr merge`, and the platform's publish and live-data commands (database migrations, Roblox place uploads, Open Cloud calls), even in auto mode. `/work` parks an issue rather than run any of them.
-- **Enable** every plugin in this marketplace, so teammates are offered them on first open.
+- **Enable** the two plugins the pipeline needs (`groundwork`, `mattpocock-skills`), so teammates are offered them on first open. Init asks before enabling any optional one (`ponytail`, the security-audit plugins) for the whole repo.
 
 Allow rules take effect only after each person trusts the folder. They match commands as written, so `git -C <path> push` is not covered: a rule like `git -C * push *` would also approve `git -C x -c <option> push`, which can run arbitrary commands. `/work`'s `git -C` calls therefore still prompt, or go to the auto-mode classifier. `gh api` stays unlisted because a prefix rule would approve its write methods too.
 
@@ -109,15 +109,15 @@ Allow rules take effect only after each person trusts the folder. They match com
 
 The engineering skills the pipeline leans on (`grilling`, `tdd`, `triage`, `domain-modeling`, the tracker setup, and the rest), from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). The marketplace installs them from the fork [AzurWasHere/skills](https://github.com/AzurWasHere/skills), which removes `to-spec` and `to-tickets`: groundwork ships its own modified copies of those two, pinned to upstream commit `72188b2` and invocable by `intake` (see [THIRD_PARTY_NOTICES.md](plugins/groundwork/THIRD_PARTY_NOTICES.md)), and two skills with the same job would conflict. Invoke the rest as `/mattpocock-skills:<skill>`.
 
-The fork is unpinned, so installs take its `main`. Keep it current with GitHub's "Sync fork"; if upstream edits the removed skills, keep them deleted and port any worthwhile change into groundwork's copies.
+Keep the fork current with GitHub's "Sync fork", then pin the new commit (see Pinned sources); if upstream edits the removed skills, keep them deleted and port any worthwhile change into groundwork's copies.
 
 ## ponytail
 
-Lazy senior dev mode from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT), also unpinned: the smallest change that fully solves the task, plus `ponytail-review` and `ponytail-audit`. Node hooks keep the mode on at session start, at subagent start, and on each prompt, so `node` must be on `PATH`. Its task board writes a local CSV per project to `~/.config/ponytail/band/`; nothing leaves the machine unless someone sets its webhook URL in the plugin's options.
+Lazy senior dev mode from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT): the smallest change that fully solves the task, plus `ponytail-review` and `ponytail-audit`. Node hooks keep the mode on at session start, at subagent start, and on each prompt, so `node` must be on `PATH`. Its task board writes a local CSV per project to `~/.config/ponytail/band/`; nothing leaves the machine unless someone sets its webhook URL in the plugin's options.
 
 ## Security audit plugins
 
-Four plugins from [trailofbits/skills](https://github.com/trailofbits/skills) (CC-BY-SA-4.0) for whole-codebase security audits. Each entry fetches one folder of that repo, unpinned. Install the ones you need with `claude plugin install <name>@groundwork`.
+Four plugins from [trailofbits/skills](https://github.com/trailofbits/skills) (CC-BY-SA-4.0) for whole-codebase security audits. Each entry fetches one folder of that repo. Install the ones you need with `claude plugin install <name>@groundwork`.
 
 | Plugin                      | Use it to                                                                                     |
 | --------------------------- | --------------------------------------------------------------------------------------------- |
@@ -125,6 +125,12 @@ Four plugins from [trailofbits/skills](https://github.com/trailofbits/skills) (C
 | `static-analysis`           | Run Semgrep and CodeQL scans. Needs the `semgrep` and `codeql` CLIs on `PATH`.                |
 | `insecure-defaults`         | Find hardcoded credentials, fallback secrets, weak auth defaults, and fail-open security.     |
 | `supply-chain-risk-auditor` | Audit the whole lockfile for advisories, abandoned packages, and install-time scripts.        |
+
+## Pinned sources
+
+Every third-party plugin in [`marketplace.json`](.claude-plugin/marketplace.json) is pinned to a commit `sha`, so an install never runs code nobody here has looked at; `ponytail` in particular runs Node hooks on every prompt. Nothing updates on its own. The [Upstream drift](.github/workflows/upstream-drift.yml) workflow runs every Monday (and on demand) and opens or updates one issue listing each pin that is behind and whether the `mattpocock-skills` fork is behind its parent; it closes the issue when all are current.
+
+To take an update: open the compare link from that issue, read the diff, replace the `sha`, run `claude plugin validate .`, and push. Run `bash scripts/upstream-drift.sh` to check by hand (needs `gh` and `node`).
 
 ## Changing things
 

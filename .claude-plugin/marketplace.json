@@ -16,7 +16,8 @@
       "name": "mattpocock-skills",
       "source": {
         "source": "github",
-        "repo": "AzurWasHere/skills"
+        "repo": "AzurWasHere/skills",
+        "sha": "9db19e84f10ed863ab8038a0b0f287e191c33b51"
       },
       "description": "Matt Pocock's engineering skills (grilling, triage, TDD, code review, domain modelling and more), from a fork that drops to-spec and to-tickets in favour of groundwork's copies."
     },
@@ -24,7 +25,8 @@
       "name": "ponytail",
       "source": {
         "source": "github",
-        "repo": "DietrichGebert/ponytail"
+        "repo": "DietrichGebert/ponytail",
+        "sha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10"
       },
       "description": "Lazy senior dev mode: the smallest change that fully solves the task, plus review and audit skills. Tracked from upstream."
     },
@@ -33,7 +35,8 @@
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/trailofbits/skills.git",
-        "path": "plugins/static-analysis"
+        "path": "plugins/static-analysis",
+        "sha": "149d7b21f4067765b82e67029730b42d228ef4b4"
       },
       "description": "Trail of Bits: Semgrep and CodeQL security scans over the whole codebase, plus SARIF parsing. Needs the semgrep and codeql CLIs."
     },
@@ -42,7 +45,8 @@
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/trailofbits/skills.git",
-        "path": "plugins/insecure-defaults"
+        "path": "plugins/insecure-defaults",
+        "sha": "149d7b21f4067765b82e67029730b42d228ef4b4"
       },
       "description": "Trail of Bits: finds hardcoded credentials, fallback secrets, weak auth defaults, and fail-open security across the codebase."
     },
@@ -51,7 +55,8 @@
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/trailofbits/skills.git",
-        "path": "plugins/supply-chain-risk-auditor"
+        "path": "plugins/supply-chain-risk-auditor",
+        "sha": "149d7b21f4067765b82e67029730b42d228ef4b4"
       },
       "description": "Trail of Bits: audits the full dependency tree for advisories, abandoned upstreams, publisher concentration, and install scripts."
     },
@@ -60,7 +65,8 @@
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/trailofbits/skills.git",
-        "path": "plugins/audit-context-building"
+        "path": "plugins/audit-context-building",
+        "sha": "149d7b21f4067765b82e67029730b42d228ef4b4"
       },
       "description": "Trail of Bits: maps a codebase function by function before a security audit, so later bug hunting starts from real context."
     }

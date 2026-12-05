@@ -105,11 +105,6 @@
   },
   "enabledPlugins": {
     "groundwork@groundwork": true,
-    "mattpocock-skills@groundwork": true,
-    "ponytail@groundwork": true,
-    "static-analysis@groundwork": true,
-    "insecure-defaults@groundwork": true,
-    "supply-chain-risk-auditor@groundwork": true,
-    "audit-context-building@groundwork": true
+    "mattpocock-skills@groundwork": true
   }
 }

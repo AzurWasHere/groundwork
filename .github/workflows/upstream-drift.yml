@@ -1,0 +1,29 @@
+name: Upstream drift
+
+# Third-party plugins are pinned to a commit, so nothing updates on its own. This reports, once a week, which pins are behind.
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Pinned plugins are behind upstream
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare pins with upstream
+        run: |
+          bash scripts/upstream-drift.sh > drift.md
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // ""')
+          if [ -s drift.md ]; then
+            if [ -n "$open" ]; then gh issue edit "$open" --body-file drift.md; else gh issue create --title "$TITLE" --body-file drift.md; fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "All pins are current."
+          fi
