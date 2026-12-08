@@ -29,9 +29,7 @@ Then ask at most three questions, in one `AskUserQuestion` call, each with a rec
 
 ## 2. Plan
 
-Split the work into ordered **slices**: each a thin, complete piece that works on its own once the ones before it are in, small enough for one worker. Give each slice a route (`ui`, `chore`, `complex`, or none) and its own acceptance criteria. Most requests are one to four slices.
-
-More than six slices is too big for one shot. Pick the smallest version that is useful on its own, tell the user in two lines what is in and what waits for a second run, and continue with that version; do not stop to ask.
+Split the work into ordered **slices**: each a thin, complete piece that works on its own once the ones before it are in, small enough for one worker. Give each slice a route (`ui`, `chore`, `complex`, or none) and its own acceptance criteria. Use as many slices as the request needs. Build everything the user asked for; never drop or postpone part of the request to keep the plan short.
 
 Publish the plan as one GitHub issue with `gh issue create --body-file`, labelled `in-progress` only (never `ready-for-agent`, so no other run takes it):
 
@@ -52,7 +50,7 @@ The request in the user's words, then what they will see when it is done.
 
 ## Out of scope
 
-- What this run will not touch, including anything cut for size.
+- What this run will not touch.
 ```
 
 Tell the user the plan in plain words: the slices as a numbered list, the assumptions, and that they can interrupt now if one is wrong. Then keep going without waiting.
@@ -86,7 +84,6 @@ Finish with a short plain message, not a table:
 - anything nobody could check automatically (for `ui` work with `Unattended: no`, that they need to look at it themselves, and exactly where)
 - the pull request link, and that merging it is their call
 - any skill gap a worker reported, in plain words ("the workers had no guide for X and worked it out themselves"), and that `/groundwork:find-skills X` looks for one
-- what was cut for size, as the request to paste for a second run
 
 ## Giving up
 

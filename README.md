@@ -110,7 +110,7 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 
 ### The short way
 
-`/groundwork:one-shot <what you want>` is for when you want the result, not the process. It asks at most three quick questions, writes the plan as one issue, builds it slice by slice on one branch with the same workers, checks and reviews it, and opens one pull request with plain steps for trying it. It talks in plain language and never asks you to read code. Requests too big for one run are cut to the smallest useful version, and it tells you what to ask for next. Use the full flow below when you want to approve tickets, run several things at once, or run overnight.
+`/groundwork:one-shot <what you want>` is for when you want the result, not the process. It asks at most three quick questions, writes the plan as one issue, builds it slice by slice on one branch with the same workers, checks and reviews it, and opens one pull request with plain steps for trying it. It talks in plain language and never asks you to read code. It builds the whole request, in as many slices as that takes. Use the full flow below when you want to approve tickets, run several things at once, or run overnight.
 
 ### From idea to PR
 
