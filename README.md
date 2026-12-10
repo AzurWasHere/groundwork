@@ -112,6 +112,24 @@ Components are namespaced: invoke skills as `/groundwork:<skill>`; agents appear
 
 `/groundwork:one-shot <what you want>` is for when you want the result, not the process. It asks at most three quick questions, writes the plan as one issue, builds it slice by slice on one branch with the same workers, checks and reviews it, and opens one pull request with plain steps for trying it. It talks in plain language and never asks you to read code. It builds the whole request, in as many slices as that takes. Use the full flow below when you want to approve tickets, run several things at once, or run overnight.
 
+### A first A/B test of one-shot
+
+One prompt, written the way someone non-technical would write it, went to plain Claude Code and to `/groundwork:one-shot`. Both used Claude Opus 5.5 at high effort, started from the same repository, and had nobody answering questions. A separate Claude session then used each app in a browser, without knowing which arm built it, and checked 53 behaviours.
+
+| Plain Claude Code: [tab-ab-a](https://github.com/AzurWasHere/tab-ab-a) | `/groundwork:one-shot`: [tab-ab-b](https://github.com/AzurWasHere/tab-ab-b) |
+| --- | --- |
+| ![The app plain Claude Code built](https://raw.githubusercontent.com/AzurWasHere/tab-ab-a/big-test/docs/screenshot.jpg) | ![The app one-shot built](https://raw.githubusercontent.com/AzurWasHere/tab-ab-b/big-test/docs/screenshot.jpg) |
+
+|                       | Plain Claude Code | `/groundwork:one-shot` |
+| --------------------- | ----------------- | ---------------------- |
+| Judge's checks passed | 53 of 53          | 52 of 53               |
+| Time                  | 24 minutes        | 164 minutes            |
+| Estimated API cost    | $5.82             | $60.83                 |
+
+Both apps behave correctly. One-shot cost about ten times as much and took about seven times as long. For that it produced a written plan, an interface whose every screen a worker checked in a browser, an ADR for each convention it set, and a reviewed pull request. The judge did not score how the apps look, so compare the screenshots, or clone both and run them. The check one-shot failed: it left no start instructions in the repository.
+
+Each arm ran once, so treat the numbers as a first reading. The prompt, word for word, is in each repository's README.
+
 ### From idea to PR
 
 1. `/groundwork:intake <idea>` grills you until the idea is sharp, then picks the path: small work goes straight to `groundwork:to-tickets`; large work first gets a spec issue from `groundwork:to-spec` (labelled `spec`, kept as the record) and is then split into tickets from it. Both wait for your approval before publishing.
