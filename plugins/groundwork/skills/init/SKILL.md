@@ -70,6 +70,22 @@ The pipeline runs on git, GitHub issues and the `gh` CLI; getting those in place
 
 The `base` value is `origin/` plus `defaultBranchRef.name` from that last command; confirm it with the user when the repo has more than one long-lived branch.
 
+**Offer rtk.** [rtk](https://github.com/rtk-ai/rtk) (Rust Token Killer) compresses shell output before Claude reads it, which cuts the tokens every agent spends on gates and git. It is optional: the pipeline runs without it, and a user who declines is never asked again in this run.
+
+1. **Check.** Run `rtk gain`. If it prints a savings summary, rtk is installed; skip to **Turn it on**. If it fails but `rtk --version` works, the `rtk` on `PATH` is Rust Type Kit, an unrelated crate that a plain `cargo install rtk` installs: tell the user, and offer to remove it with `cargo uninstall rtk` before installing.
+2. **Ask.** With `AskUserQuestion`, say in one sentence what rtk does and that it installs one program for the user's whole machine, not only this repo. Options: install it (Recommended), skip.
+3. **Install.** Pick the first method in this list that this machine supports, show the user the exact command, and run it:
+
+   | Use when                                     | Command                                                                                     |
+   | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+   | `brew --version` works (macOS, Linux)        | `brew install rtk-ai/tap/rtk`                                                               |
+   | `winget --version` works (Windows)           | `winget install rtk-ai.rtk`                                                                 |
+   | `sh` and `curl` work (macOS, Linux, WSL, Git Bash) | `curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh \| sh`     |
+   | `cargo --version` works (any OS)             | `cargo install --git https://github.com/rtk-ai/rtk --branch master rtk`                     |
+
+   Never run `cargo install rtk` without `--git`; that is the wrong crate. Install only from these sources. When none of them is available, give the user the release page (`https://github.com/rtk-ai/rtk/releases`) and the one line "download the archive for your system, put `rtk` on `PATH`", then carry on with init without it. On native Windows (not WSL or Git Bash), also offer `winget install BurntSushi.ripgrep.MSVC`: some rtk filters need `rg`. A new install may not be on `PATH` in this shell; if `rtk gain` still fails, ask the user to open a new terminal and restart Claude Code, and continue init meanwhile.
+4. **Turn it on.** Installing does nothing by itself; rtk saves tokens through a Claude Code hook. Run `rtk init --show`. If it does not report the `rtk hook claude` hook, ask with `AskUserQuestion` whether to turn it on for all their projects; it edits `~/.claude/settings.json` (keeping a `.bak` copy) and adds `@RTK.md` to `~/.claude/CLAUDE.md`. On yes, run `rtk init -g --auto-patch`, then `rtk init --show` to confirm, and tell the user to restart Claude Code for it to take effect. Never edit those files yourself.
+
 Read, if present: `AGENTS.md`, `CLAUDE.md`, `README.md`, the CI workflows under `.github/workflows/`, and the manifest and tool files at the root (`package.json`, lockfiles, `default.project.json`, `rokit.toml`, `aftman.toml`, `wally.toml`, `selene.toml`, `stylua.toml`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `*.csproj`, `ProjectSettings/`, `project.godot`, and similar). CI workflows are the best evidence of what the gates already are.
 
 ### 2. Pick the profile
@@ -117,4 +133,4 @@ Then, if `docs/agents/triage-labels.md` has no section on routing labels, add on
 
 ### 7. Report
 
-List what you wrote and created, every gate with its proven result (passed, failed on real errors, or `none` and why), anything the user still has to install or run, and the one-line next step: commit these files, then `/groundwork:intake <idea>` to make the first issues. Do not commit unless the user says so.
+List what you wrote and created, every gate with its proven result (passed, failed on real errors, or `none` and why), whether rtk is installed and its hook on (or skipped), anything the user still has to install or run, and the one-line next step: commit these files, then `/groundwork:intake <idea>` to make the first issues. Do not commit unless the user says so.
