@@ -95,6 +95,11 @@
       "../REPO_NAME.worktrees"
     ]
   },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "extraKnownMarketplaces": {
     "groundwork": {
       "source": {

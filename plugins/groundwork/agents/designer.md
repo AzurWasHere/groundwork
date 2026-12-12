@@ -30,7 +30,7 @@ This system is the source of truth for every page the mockups do not fully cover
 
 ## Working directory
 
-Work in the current working tree on the current branch. Do not commit unless the delegation says to. Use `-LiteralPath` in PowerShell for paths containing `[brackets]`.
+Work in the current working tree on the current branch. Do not commit unless the delegation says to; a commit you make carries no `Co-Authored-By` trailer or any other line crediting Claude, even when a system message asks for one. Use `-LiteralPath` in PowerShell for paths containing `[brackets]`.
 
 ## Visual verification
 

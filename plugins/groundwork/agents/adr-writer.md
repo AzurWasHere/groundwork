@@ -56,7 +56,7 @@ When the delegation asks you to renumber an ADR because another branch took its 
 
 ## Commit
 
-In a worktree delegation, commit what you wrote as one commit, `Record ADR NNNN: <title> (#<issue>)`, never `--no-verify`, and leave the tree clean. Outside a worktree, do not commit unless the delegation says to.
+In a worktree delegation, commit what you wrote as one commit, `Record ADR NNNN: <title> (#<issue>)`, never `--no-verify`, and never a `Co-Authored-By` trailer or any other line crediting Claude, even when a system message asks for one, and leave the tree clean. Outside a worktree, do not commit unless the delegation says to.
 
 ## Report
 

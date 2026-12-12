@@ -36,7 +36,7 @@ Run the gates in `AGENTS.md`'s `## Gates` table except `setup`, `copy`, `build` 
 
 ## Commit
 
-In a worktree delegation, commit once the gates pass: one or more commits on the current branch, each message `<imperative summary> (#<issue>)`, never `--no-verify`. Leave the tree clean. Outside a worktree, do not commit unless the delegation says to.
+In a worktree delegation, commit once the gates pass: one or more commits on the current branch, each message `<imperative summary> (#<issue>)`, never `--no-verify`, and never a `Co-Authored-By` trailer or any other line crediting Claude, even when a system message asks for one. Leave the tree clean. Outside a worktree, do not commit unless the delegation says to.
 
 ## Report
 

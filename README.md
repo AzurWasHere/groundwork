@@ -150,6 +150,7 @@ Plugins cannot carry permission rules, so `/groundwork:init` writes each repo's 
 
 - **Allow** the `git` and `gh` commands `/work` and its agents run, and every gate command, for both the Bash and PowerShell tools.
 - **Ask** before force-pushes, pushes to `main`, `--no-verify` commits, `git reset --hard`, `git clean`, `gh pr merge`, and the platform's publish and live-data commands (database migrations, Roblox place uploads, Open Cloud calls), even in auto mode. `/work` parks an issue rather than run any of them.
+- **Credit no one but you**: `attribution` turns off the `Co-Authored-By` trailer, the "Generated with Claude Code" PR line and the cloud session link. It uses the empty-string form, because older Claude Code versions reject `"attribution": false` and then ignore the whole file. Every groundwork agent that commits or writes a PR body is also told never to credit Claude.
 - **Enable** the two plugins the pipeline needs (`groundwork`, `mattpocock-skills`), so teammates are offered them on first open. Init asks before enabling any optional one (`ponytail`, the security-audit plugins) for the whole repo.
 
 Allow rules take effect only after each person trusts the folder. They match commands as written, so `git -C <path> push` is not covered: a rule like `git -C * push *` would also approve `git -C x -c <option> push`, which can run arbitrary commands. `/work`'s `git -C` calls therefore still prompt, or go to the auto-mode classifier. `gh api` stays unlisted because a prefix rule would approve its write methods too.
