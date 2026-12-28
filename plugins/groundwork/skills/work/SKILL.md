@@ -35,9 +35,37 @@ Report one line per issue event. Shell variables and the working directory do no
 
 ## Run state
 
-A long run gets compacted, and a summary can drop the exact IDs and counts the run depends on. Keep them in a file instead: `<worktree-root>/_logs/work-run.md`; one run per repo at a time. Overwrite it at the end of preflight with the run's settings (worker effort, slots, test baseline), then keep one line per issue: number, branch, worktree, route, worker agent id, reviewer agent id, fix round spent or not, strikes, attempt (`first`, `opus`, `retry`), PR number, skill gaps the worker reported, and status. Update the line after every issue event, before reporting it.
+A long run gets compacted, and a summary can drop the exact IDs and counts the run depends on. Keep them in a file instead: `<worktree-root>/_logs/work-run-<run-id>.md`. `<run-id>` is what `echo "$CLAUDE_CODE_SESSION_ID"` prints: it is unique to this session and survives a compaction. If it prints nothing, stop and tell the user to update Claude Code.
 
-When your context starts from a compaction summary, re-read the run-state file before the next step and trust it over the summary.
+Other sessions may run on this repo at the same time. Never read, change, or remove a state file, baseline worktree, or lock that carries another run's id, except a dead `ui` lock as Locks says.
+
+Overwrite your state file at the end of preflight with the run's settings (worker effort, slots, test baseline), then keep one line per issue: number, branch, worktree, route, worker agent id, reviewer agent id, fix round spent or not, strikes, attempt (`first`, `opus`, `retry`), PR number, skill gaps the worker reported, and status. Update the line after every issue event, before reporting it.
+
+When your context starts from a compaction summary, print the run id again with that command, then re-read your run-state file before the next step and trust it over the summary. Never pick a state file by its date or contents.
+
+## Locks
+
+Two things are shared by every run on this machine that uses the repo, so a lock file under `<worktree-root>/_locks` guards each.
+
+**`test-shared`.** Run this gate only through `shared-lock.js`, in this skill's base directory, wherever a step says to run it, the baseline included:
+
+```bash
+cd <worktree> && node "<skill-dir>/shared-lock.js" "<worktree-root>/_locks/test-shared" '<gate command>' > <log> 2>&1
+```
+
+It waits while another run holds the lock, removes the lock of a dead run by itself, and exits with the gate's own code. Start it with `run_in_background`, since the wait can outlast the Bash tool's timeout; its completion wakes you. Never delete this lock by hand.
+
+**`ui`.** At most one `ui` issue is in flight across all runs. Take the lock before claiming a `ui` issue:
+
+```bash
+(set -C; echo "<run-id> <n>" > "<worktree-root>/_locks/ui") 2>/dev/null; cat "<worktree-root>/_locks/ui"
+```
+
+The lock is yours when the line printed is your run id and `<n>`. When it shows your run id with an issue you no longer have in flight, remove it and take it again. When it shows another run's id, that run holds it, unless both of these are true, which make it dead: `find "<worktree-root>/_locks/ui" -mmin +10` prints the path, and `gh issue view <its n> --json state,labels` shows an issue that is closed, lacks `in-progress`, or has `in-review`. Remove a dead lock and take it again. An issue still labelled `in-progress` may be live, so its lock stands until a person removes that label.
+
+Print the lock once more right before delegating to the `ui` worker; if it is no longer yours, treat the issue as skipped: release its claim, and remove its worktree and branch.
+
+Release the lock whenever its issue leaves its slot (PR opened, parked, stopped, or skipped) and when the batch stops: `grep -q "^<run-id> " "<worktree-root>/_locks/ui" && rm "<worktree-root>/_locks/ui"`.
 
 ## Session checks
 
@@ -61,7 +89,7 @@ Before preflight, check the **model you are running on**: it must be Opus or Fab
 ```bash
 git fetch origin --prune
 repo=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); echo "$repo"; echo "$(dirname "$repo")/$(basename "$repo").worktrees"
-mkdir -p "<worktree-root>/_logs" "<worktree-root>/_screenshots"
+mkdir -p "<worktree-root>/_logs" "<worktree-root>/_screenshots" "<worktree-root>/_locks"
 gh label list --limit 200 --json name --jq '.[].name'
 gh issue list --state open --label in-progress --json number,title,labels
 gh issue list --state open --label ready-for-agent --limit 500 --search "sort:created-asc -label:in-progress" --json number,title,labels
@@ -82,7 +110,7 @@ git rev-parse <base>
 gh run list --commit <sha> --json workflowName,status,conclusion
 ```
 
-When every run on that commit completed with `success`, each gate that a workflow under `.github/workflows/` runs is green on `main`: record it as such and leave it out of the local baseline. Every gate no workflow runs, or every gate when a run is in progress, failed, or missing, gets a local baseline: `git worktree add --detach <worktree-root>/baseline <base>`, set it up as in step 2 (`copy` and `setup`, no claim), run those gates as in step 4, record the results, then remove it. When CI covered every gate, create no baseline worktree.
+When every run on that commit completed with `success`, each gate that a workflow under `.github/workflows/` runs is green on `main`: record it as such and leave it out of the local baseline. Every gate no workflow runs, or every gate when a run is in progress, failed, or missing, gets a local baseline: `git worktree add --detach <worktree-root>/baseline-<run-id> <base>`, set it up as in step 2 (`copy` and `setup`, no claim), run those gates as in step 4, record the results, then remove it. When CI covered every gate, create no baseline worktree.
 
 - Lint, format, typecheck, or build red on `main`: stop the batch and report the gate with its first error lines. Every issue would inherit the failure.
 - Tests red on `main`: continue only if an open issue tracks every failing test. Those failures become the batch's test baseline: pass it to every worker and name it in every PR body. If the test runner cannot start at all, use a workaround only when the tracking issue documents one, apply it to every test run in the batch, and say so in each PR body. Otherwise stop.
@@ -91,7 +119,9 @@ When every run on that commit completed with `success`, each gate that a workflo
 
 Fill the slots from the queue in order, running step 1 (Brief) on each issue as you pick it. A named issue must pass step 1 like any other, whether or not preflight's queue listed it; one that is not `ready-for-agent`, is claimed, untriaged, an unsplit spec, or blocked is skipped. A skipped issue takes no slot. An issue blocked by one in flight stays skipped: a blocker clears only when its issue closes, so naming a blocker and its dependent together runs only the blocker.
 
-At most one `ui` issue is in flight at a time, because its worker runs the `dev` gate and drives a browser, editor, or emulator, and two would compete for ports and that one window. When the next issue is `ui` and one is already in flight, pick the next non-`ui` issue and come back to it when the slot frees.
+At most one `ui` issue is in flight at a time, across every run on the repo, because its worker runs the `dev` gate and drives a browser, editor, or emulator, and two would compete for ports and that one window. When the next issue is `ui`, take the `ui` lock (Locks). If this run or another holds it, pick the next non-`ui` issue and come back to it when the lock frees.
+
+When only `ui` issues are left, nothing of yours is in flight, and another run holds the lock, wait for it with `run_in_background`, whose completion wakes you: `for i in $(seq 120); do [ -e "<worktree-root>/_locks/ui" ] || exit 0; sleep 60; done; exit 1`. Then try the lock again, dead-lock check included. If it is still held after one full wait, report each remaining issue as `skipped: ui busy in another run (#<its n>)`; they stay `ready-for-agent`.
 
 In an overnight run, when `AGENTS.md`'s `## Visual verification` section starts with `Unattended: no`, skip every `ui` issue without commenting or relabelling and report `skipped: ui needs an attended run`: its verification needs a person at the machine, and a PR nobody saw working is not worth opening.
 
@@ -150,7 +180,7 @@ The first matching row wins.
 
 Delegate with: the issue number and full spec, the worktree's absolute path (all work happens there), constraints and the out-of-scope list, and the test baseline. For `ui` work, also name the screenshot folder `<worktree-root>/_screenshots/issue-<n>`. One issue = one worker invocation; do not split an issue across workers unless the brief itself defines independent units. When the request set a worker effort, pass it as `effort` on every worker delegation, escalations and Recovery included; `groundwork:code-reviewer` keeps its own.
 
-With more than one slot, create and set up the worktrees (step 2) for every picked issue first, then delegate to all of them in one message, so the workers run concurrently and none starts before its setup has finished. Add to every delegation: "Other workers are running in sibling worktrees at the same time. Never run the `test-shared` gate: it uses a resource the orchestrator alone may use."
+With more than one slot, create and set up the worktrees (step 2) for every picked issue first, then delegate to all of them in one message, so the workers run concurrently and none starts before its setup has finished. Add to every delegation, whatever the slots, since another session may be running too: "Other workers may be running in sibling worktrees at the same time. Never run the `test-shared` gate: it uses a resource the orchestrator alone may use."
 
 The worker's report ends one of three ways:
 
@@ -160,9 +190,9 @@ The worker's report ends one of three ways:
 
 ### 4. Gates
 
-Re-run the `AGENTS.md` gates yourself inside the worktree: `lint`, `format`, `typecheck`, then the test gate narrowed to **related tests**, the same scope the workers use (`test-related` with `<files>` replaced by `git -C <worktree> diff --name-only --diff-filter=d <base>...HEAD`, or `test` when `test-related` is `none`), then `build`. Skip any gate whose command is `none`. When that diff touches a `test-shared` trigger path, also run `test-shared`. Workers skip the build gate, so your build run is its only one. With more than one slot, workers also skip `test-shared`, so your run is its only one too.
+Re-run the `AGENTS.md` gates yourself inside the worktree: `lint`, `format`, `typecheck`, then the test gate narrowed to **related tests**, the same scope the workers use (`test-related` with `<files>` replaced by `git -C <worktree> diff --name-only --diff-filter=d <base>...HEAD`, or `test` when `test-related` is `none`), then `build`. Skip any gate whose command is `none`. When that diff touches a `test-shared` trigger path, also run `test-shared`, through its lock (Locks). Workers skip the build gate and `test-shared`, so your run of each is its only one.
 
-Run one issue's gates at a time, never two issues' gate commands in parallel: they compete for CPU, and `test-shared` uses one shared resource.
+Run one issue's gates at a time, never two issues' gate commands in parallel: they compete for CPU.
 
 Run each gate with the Bash tool as one command that enters the worktree and sends all output to a log outside it: `cd <worktree> && <gate command> > <worktree-root>/_logs/issue-<n>-<gate>.log 2>&1`. The exit code the tool reports is the gate's verdict; read a log's tail only when its gate fails. Not PowerShell `*>`: redirected stderr fails `$?` even on success, and `$LASTEXITCODE` does not survive to the next call. Worker claims are not evidence. A gate passes when it exits 0; the test gate also passes when every failure is in the batch baseline.
 
