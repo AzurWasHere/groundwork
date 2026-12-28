@@ -17,7 +17,7 @@ Plain, friendly, short sentences, no jargon: say "checks" not "gates", "a saved 
 
 ## What you borrow from `/groundwork:work`
 
-Read `../work/SKILL.md`, relative to this skill's base directory, now. These parts of it apply here unchanged: the router law, run state (your file is `<worktree-root>/_logs/one-shot-run.md`), the model check in Session checks, step 0 (Preflight), step 2's worktree setup, step 3's route table and Committed check, step 4 (Gates), step 5 (Review), the worktree-removal rule, and Recovery. Everything about queues, slots, `ready-for-agent`, blockers, and overnight runs does not. Whenever your context starts from a compaction summary, re-read that file, this file, and the run-state file before the next step.
+Read `../work/SKILL.md`, relative to this skill's base directory, now. These parts of it apply here unchanged: the router law, run state (your file is `<worktree-root>/_logs/one-shot-run-<run-id>.md`), Locks (`shared-lock.js` is in `../work`), the model check in Session checks, step 0 (Preflight), step 2's worktree setup, step 3's route table and Committed check, step 4 (Gates), step 5 (Review), the worktree-removal rule, and Recovery. Everything about queues, slots, `ready-for-agent`, blockers, and overnight runs does not. Whenever your context starts from a compaction summary, re-read that file, this file, and your own run-state file before the next step.
 
 If `AGENTS.md` has no `## Project` or `## Gates` table, the repo is not set up: tell the user to run `/groundwork:init` once (it takes a few minutes and asks easy questions), then run this again. Stop.
 
@@ -61,7 +61,7 @@ Run step 0 of `/work`, then create one worktree and branch for the whole request
 
 For each slice, in order:
 
-1. Delegate to the worker its route names, with the issue number, this slice's text and acceptance criteria, the slices already done (so it builds on them and does not redo them), the out-of-scope list, the worktree path, and the test baseline. `ui` slices also get the screenshot folder.
+1. Delegate to the worker its route names, with the issue number, this slice's text and acceptance criteria, the slices already done (so it builds on them and does not redo them), the out-of-scope list, the worktree path, and the test baseline. `ui` slices also get the screenshot folder. Tell every worker never to run the `test-shared` gate, which only you run, through its lock. Before the first `ui` slice, take the `ui` lock for this issue; while another run holds it, tell the user in plain words that you are waiting for another run to finish with the screen, wait with `/work`'s background wait, and try again until it is yours. Keep it until this run hands over or gives up, then release it.
 2. When it reports, run `/work`'s Committed check, including its `groundwork:adr-writer` call when the report lists new conventions, then its gates except `build`. A failing gate spends that slice's one fix round with the same worker; a second failure follows `/work`'s step 6 for that slice (the default route escalates once to `groundwork:opus-worker`, working in the same worktree; any other route stops the run, see Giving up).
 3. Tick the slice in the issue body and tell the user in one line.
 
